@@ -21,6 +21,13 @@ Prototype. Not audited, not deployed yet.
 
 It does not yet check that what was bought was delivered or meets the criteria. The record says so.
 
+## What a wallet should show
+
+- **Two deadlines.** The reviewer signs only while at least 120 seconds are left before the expiry. An approval that is already signed stays valid up to and including the expiry. Show "last moment to ask for a review" and "last moment to pay" separately.
+- **After a timeout, look up the payment id before offering anything else.** A repeated `release` returns `NotHeld()`, which only says the payment is no longer held. `payments(id)` says whether it was paid or refunded.
+
+Both points come from the independent verification in [`verification/`](verification/).
+
 ## What it does not do
 
 - It does not judge the payment. That is the reviewer's work, and the payer chooses the reviewer.
