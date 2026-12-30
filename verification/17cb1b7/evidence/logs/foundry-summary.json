@@ -1,0 +1,54 @@
+{
+  "compiledRuntime": {
+    "CheckedPayments": {
+      "length": 2944,
+      "sha256": "5e602d6efc6a8b3e34d09c460e33b061ccef38d3773e32ffa923265ec829c2a0"
+    },
+    "Driver": {
+      "length": 1963,
+      "sha256": "88c39367bff8f8f652cc92e54d70525432a10b6f8939f6954796c60f42bf1a7e"
+    }
+  },
+  "passed": 9,
+  "tests": {
+    "test/CheckedPayments.t.sol:CheckedPaymentsTest": {
+      "test_chain_without_the_precompile_never_pays()": {
+        "reason": null,
+        "status": "Success"
+      },
+      "test_no_refund_after_payment()": {
+        "reason": null,
+        "status": "Success"
+      },
+      "test_no_refund_at_the_expiry_itself()": {
+        "reason": null,
+        "status": "Success"
+      },
+      "test_no_release_after_expiry()": {
+        "reason": null,
+        "status": "Success"
+      },
+      "test_only_the_payer_gets_a_refund()": {
+        "reason": null,
+        "status": "Success"
+      },
+      "test_recipient_that_refuses_leaves_it_refundable()": {
+        "reason": null,
+        "status": "Success"
+      },
+      "test_reentry_pays_once()": {
+        "reason": null,
+        "status": "Success"
+      },
+      "test_refund_after_expiry_returns_all_once()": {
+        "reason": null,
+        "status": "Success"
+      },
+      "test_release_at_the_expiry_itself()": {
+        "reason": null,
+        "status": "Success"
+      }
+    }
+  },
+  "total": 9
+}

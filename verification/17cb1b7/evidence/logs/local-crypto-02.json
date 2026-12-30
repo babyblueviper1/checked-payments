@@ -1,0 +1,163 @@
+{
+  "scope": "offline only, Cancun py-evm and local cryptography ML-DSA-65 adapter",
+  "blockNumber": null,
+  "chainIdForSimulation": 196,
+  "network": false,
+  "timestampUtc": 1798652204,
+  "finishedUtc": 1798652205,
+  "simulatorSHA256": "db8b5cdbf074f563ca78e8e1fce6781fb6df30beba163ffa0e44b2c0b6a898fe",
+  "sourceExit": 0,
+  "summary": "15 of 15 pass",
+  "checks": [
+    "ok   approved payment is paid in full -> (1000000000000000, 51648)",
+    "ok   one changed bit in the signature -> BadSignature()",
+    "ok   signed by another reviewer, own key shown -> WrongReviewer()",
+    "ok   signed by another reviewer, right key shown -> BadSignature()",
+    "ok   approval used for another recipient -> BadSignature()",
+    "ok   approval used for a larger amount -> BadSignature()",
+    "ok   approval used for another purpose -> BadSignature()",
+    "ok   approval with another verdict record -> BadSignature()",
+    "ok   approval used on the next, equal payment -> BadSignature()",
+    "ok   approval used after a longer expiry was set -> BadSignature()",
+    "ok   same approval used twice -> NotHeld()",
+    "ok   no signature at all -> BadSignature()",
+    "ok   signature one byte short -> BadSignature()",
+    "ok   refund before the expiry -> TooEarly()",
+    "ok   payment held with a past expiry -> BadInput()"
+  ],
+  "passed": 15,
+  "total": 15,
+  "calls": [
+    {
+      "invocation": 1,
+      "returned": true,
+      "verifications": [],
+      "output_bytes": 32
+    },
+    {
+      "invocation": 2,
+      "returned": true,
+      "verifications": [
+        true
+      ],
+      "output_bytes": 64
+    },
+    {
+      "invocation": 3,
+      "returned": false,
+      "verifications": [
+        false
+      ],
+      "output_bytes": 4
+    },
+    {
+      "invocation": 4,
+      "returned": true,
+      "verifications": [],
+      "output_bytes": 32
+    },
+    {
+      "invocation": 5,
+      "returned": false,
+      "verifications": [],
+      "output_bytes": 4
+    },
+    {
+      "invocation": 6,
+      "returned": true,
+      "verifications": [],
+      "output_bytes": 32
+    },
+    {
+      "invocation": 7,
+      "returned": false,
+      "verifications": [
+        false
+      ],
+      "output_bytes": 4
+    },
+    {
+      "invocation": 8,
+      "returned": false,
+      "verifications": [
+        false
+      ],
+      "output_bytes": 4
+    },
+    {
+      "invocation": 9,
+      "returned": false,
+      "verifications": [
+        false
+      ],
+      "output_bytes": 4
+    },
+    {
+      "invocation": 10,
+      "returned": false,
+      "verifications": [
+        false
+      ],
+      "output_bytes": 4
+    },
+    {
+      "invocation": 11,
+      "returned": false,
+      "verifications": [
+        false
+      ],
+      "output_bytes": 4
+    },
+    {
+      "invocation": 12,
+      "returned": false,
+      "verifications": [
+        false
+      ],
+      "output_bytes": 4
+    },
+    {
+      "invocation": 13,
+      "returned": false,
+      "verifications": [
+        false
+      ],
+      "output_bytes": 4
+    },
+    {
+      "invocation": 14,
+      "returned": false,
+      "verifications": [
+        true
+      ],
+      "output_bytes": 4
+    },
+    {
+      "invocation": 15,
+      "returned": false,
+      "verifications": [],
+      "output_bytes": 4
+    },
+    {
+      "invocation": 16,
+      "returned": false,
+      "verifications": [],
+      "output_bytes": 4
+    },
+    {
+      "invocation": 17,
+      "returned": false,
+      "verifications": [],
+      "output_bytes": 4
+    },
+    {
+      "invocation": 18,
+      "returned": false,
+      "verifications": [],
+      "output_bytes": 4
+    }
+  ],
+  "verifierCalls": 10,
+  "validVerifications": 2,
+  "rejectedVerifications": 8
+}

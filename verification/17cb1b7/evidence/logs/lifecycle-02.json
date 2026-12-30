@@ -1,0 +1,222 @@
+{
+  "environment": "Local py-evm EVM transactions, synthetic state, no RPC, zero gas price",
+  "chainId": 31337,
+  "at": 1798652276,
+  "planSHA256": "900d4b29ff8321779df8dfc37c949d7a075e58bc56ba2699566e423dc7f35765",
+  "codeSHA256": "5e602d6efc6a8b3e34d09c460e33b061ccef38d3773e32ffa923265ec829c2a0",
+  "balancesOrder": [
+    "payer",
+    "contract",
+    "recipient"
+  ],
+  "amount": 1000000000000000,
+  "cases": {
+    "normal_retry": [
+      {
+        "step": 1,
+        "action": "hold",
+        "relativeSeconds": -120,
+        "expected": "ok",
+        "actual": "ok",
+        "events": [
+          "Held"
+        ],
+        "id": 1,
+        "recordedState": 1,
+        "transactionNonce": 0,
+        "localTxHash": "2a06d78a658eaa463296947ca060b2f3b78d5f32c6d3cafe66399b9846cb35aa",
+        "callSHA256": "ba9b6c88c175155a15ddb60f8b774ec12129c24d73d4268af251379ac82fe7d5",
+        "stateRootBefore": "01e971f43d5490239ef411c6ebda7ddf5ff345d5058448ea3758eb91bf45f728",
+        "stateRootAfter": "171724204026d7c4dfb9f42d1129d79e5b89ba8bb71e274faf3aa91c1e0d2d4d",
+        "balances": [
+          4000000000000000,
+          1000000000000000,
+          0
+        ],
+        "paidSoFar": 0,
+        "verified": [],
+        "ok": true
+      },
+      {
+        "step": 2,
+        "action": "release",
+        "relativeSeconds": -60,
+        "expected": "ok",
+        "actual": "ok",
+        "events": [
+          "Paid"
+        ],
+        "id": 1,
+        "recordedState": 2,
+        "transactionNonce": 1,
+        "localTxHash": "efbca2035085ddcd5201ac25f9c93e7f8b2281106ec2eec1e30ac93b034684f8",
+        "callSHA256": "caedabba0e59498c45fbf8e6218a829c2e0ce431aaf44250fa91d24eb8690de9",
+        "stateRootBefore": "171724204026d7c4dfb9f42d1129d79e5b89ba8bb71e274faf3aa91c1e0d2d4d",
+        "stateRootAfter": "0ca29871823ea4d9ab67b0a22f7503ea36d80e3752afc5dcf92d6a8b778c4dcd",
+        "balances": [
+          4000000000000000,
+          0,
+          1000000000000000
+        ],
+        "paidSoFar": 1,
+        "verified": [
+          true
+        ],
+        "ok": true
+      },
+      {
+        "step": 3,
+        "action": "release",
+        "relativeSeconds": -59,
+        "expected": "NotHeld()",
+        "actual": "NotHeld()",
+        "events": [],
+        "id": 1,
+        "recordedState": 2,
+        "transactionNonce": 2,
+        "localTxHash": "e9c863ee8a2d07284ccb0278fca08620adb89637dbd836ca23a2588ea27d2004",
+        "callSHA256": "caedabba0e59498c45fbf8e6218a829c2e0ce431aaf44250fa91d24eb8690de9",
+        "stateRootBefore": "0ca29871823ea4d9ab67b0a22f7503ea36d80e3752afc5dcf92d6a8b778c4dcd",
+        "stateRootAfter": "e4d9550fe65556a80eb2703e5c01e2cd89fbf6535cba8369ee311241ba1fee15",
+        "balances": [
+          4000000000000000,
+          0,
+          1000000000000000
+        ],
+        "paidSoFar": 1,
+        "verified": [],
+        "ok": true
+      }
+    ],
+    "deadline_payment": [
+      {
+        "step": 1,
+        "action": "hold",
+        "relativeSeconds": -120,
+        "expected": "ok",
+        "actual": "ok",
+        "events": [
+          "Held"
+        ],
+        "id": 1,
+        "recordedState": 1,
+        "transactionNonce": 0,
+        "localTxHash": "58c00516de9c0d983e120bdce126f383b0f092c3653ae6018e32b41fe77478b0",
+        "callSHA256": "5d6f227bdc5b5330f29884dfe4260911de9b4fd3240b568c83cddb14bfc334c5",
+        "stateRootBefore": "dc891f4a624fc06b598548c6dafc4271b59db09525e514d589937f7888c202aa",
+        "stateRootAfter": "24ed0910096966e921dad8f6bd0d96db3b02f873457986a0c9506f6e2aaa2ccb",
+        "balances": [
+          4000000000000000,
+          1000000000000000,
+          0
+        ],
+        "paidSoFar": 0,
+        "verified": [],
+        "ok": true
+      },
+      {
+        "step": 2,
+        "action": "release",
+        "relativeSeconds": 0,
+        "expected": "ok",
+        "actual": "ok",
+        "events": [
+          "Paid"
+        ],
+        "id": 1,
+        "recordedState": 2,
+        "transactionNonce": 1,
+        "localTxHash": "5e4ca8b179f4a7804a5644e99819bdf07bee6ad762123321f7e5adb4d6932d05",
+        "callSHA256": "635b525138804d564fd7d170e4f51b51dfecaf6b27502fb87b521b3cfba0775d",
+        "stateRootBefore": "24ed0910096966e921dad8f6bd0d96db3b02f873457986a0c9506f6e2aaa2ccb",
+        "stateRootAfter": "f6c625b82abcfc8d787805ba882d1f9abc4bba526888053624e051c67c483307",
+        "balances": [
+          4000000000000000,
+          0,
+          1000000000000000
+        ],
+        "paidSoFar": 1,
+        "verified": [
+          true
+        ],
+        "ok": true
+      }
+    ],
+    "deadline_refund": [
+      {
+        "step": 1,
+        "action": "hold",
+        "relativeSeconds": -120,
+        "expected": "ok",
+        "actual": "ok",
+        "events": [
+          "Held"
+        ],
+        "id": 1,
+        "recordedState": 1,
+        "transactionNonce": 0,
+        "localTxHash": "0aed91bed218353889c11dab07d12ce393ca86860e5af48ed6bb1b9b1634b1ad",
+        "callSHA256": "30a8303ab8d5e03784d961aabf63509a76f0d5f0fa904339352651be96a3d792",
+        "stateRootBefore": "531364c7c256a469d24493a40ac0a9d235291389663aac08c59646446fb725a0",
+        "stateRootAfter": "111c1b74c2e80dd5229f424bf7d9a594c2cfe390a7f2c3879cecd65d984e9f30",
+        "balances": [
+          4000000000000000,
+          1000000000000000,
+          0
+        ],
+        "paidSoFar": 0,
+        "verified": [],
+        "ok": true
+      },
+      {
+        "step": 2,
+        "action": "refund",
+        "relativeSeconds": 0,
+        "expected": "TooEarly()",
+        "actual": "TooEarly()",
+        "events": [],
+        "id": 1,
+        "recordedState": 1,
+        "transactionNonce": 1,
+        "localTxHash": "9c84bd5ad4cf05136fa48d866cfda076e591c99be49924b26c2d1f826a905c49",
+        "callSHA256": "01e276b244c7a405a0241a1bc9595071ae4456d54cc509e5a4597019de61e0d6",
+        "stateRootBefore": "111c1b74c2e80dd5229f424bf7d9a594c2cfe390a7f2c3879cecd65d984e9f30",
+        "stateRootAfter": "9825823d5dc59cde1188772bf5409be59b9ee4823a8936d557cb30160627f7ba",
+        "balances": [
+          4000000000000000,
+          1000000000000000,
+          0
+        ],
+        "paidSoFar": 0,
+        "verified": [],
+        "ok": true
+      },
+      {
+        "step": 3,
+        "action": "refund",
+        "relativeSeconds": 1,
+        "expected": "ok",
+        "actual": "ok",
+        "events": [
+          "Refunded"
+        ],
+        "id": 1,
+        "recordedState": 3,
+        "transactionNonce": 2,
+        "localTxHash": "952b7352aa6cf16f62d413619a3fe8cf7fd2a9b105f4137bd359c1310aad78df",
+        "callSHA256": "01e276b244c7a405a0241a1bc9595071ae4456d54cc509e5a4597019de61e0d6",
+        "stateRootBefore": "9825823d5dc59cde1188772bf5409be59b9ee4823a8936d557cb30160627f7ba",
+        "stateRootAfter": "ccd01b54f64696b1c167bc49b0d2f21bd52f3e55a2ae1bbfda830ae620f51105",
+        "balances": [
+          5000000000000000,
+          0,
+          0
+        ],
+        "paidSoFar": 0,
+        "verified": [],
+        "ok": true
+      }
+    ]
+  },
+  "ok": true
+}
