@@ -1,0 +1,12 @@
+{
+  "BadInput()": "0x2bb9acf7",
+  "BadSignature()": "0x5cd5d233",
+  "NotHeld()": "0x845eadf1",
+  "NotPayer()": "0x1435e357",
+  "TooEarly()": "0x085de625",
+  "TooLate()": "0xecdd1c29",
+  "TransferFailed()": "0x90b8ec18",
+  "WrongReviewer()": "0x023fd95d",
+  "digest(address,bytes32,bytes32,uint64,bytes32,uint256,uint256)": "0x7dc235a3",
+  "run((address,bytes32,bytes32,uint64,bytes32,uint256,uint256,uint8),bytes,bytes)": "0x96fe7f5b"
+}

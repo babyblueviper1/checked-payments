@@ -1,0 +1,4 @@
+# Local replay creates a separate checkout and build products.
+/17cb1b7/fresh.*/
+/17cb1b7/.venv/
+__pycache__/

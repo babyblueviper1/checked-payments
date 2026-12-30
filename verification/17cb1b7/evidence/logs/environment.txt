@@ -1,0 +1,19 @@
+2026-12-30T17:34:20Z
+Linux 5.15.167.4-microsoft-standard-WSL2 x86_64
+git version 2.43.0
+17cb1b76ffc0c3954f472ace170091e99c15515d
+84ab5ef7061b63b63ed50e98e4a11cb154439c15
+forge Version: 1.7.1
+Commit SHA: 4072e48705af9d93e3c0f6e29e93b5e9a40caed8
+Build Timestamp: 2026-05-08T07:50:55.527285345Z (1778226655)
+Build Profile: dist
+cast Version: 1.7.1
+Commit SHA: 4072e48705af9d93e3c0f6e29e93b5e9a40caed8
+Build Timestamp: 2026-05-08T07:50:55.527285345Z (1778226655)
+Build Profile: dist
+solc, the solidity compiler commandline interface
+Version: 0.8.34+commit.80d5c536.Linux.g++
+Python 3.12.3
+4f77da0810de94325734855d0ad58d70640aa8a5b2a837608ddf8c26da34355c  forge
+ccd95a4607ca3ebfcb88bb90e7235cdb7f0564f5f1afa17478d5fccabbb222cb  cast
+d40adc6f9fdbb22a97d32a02fa05688bf2ee7886affc48c9851b0afd4a726b39  solc-0.8.34

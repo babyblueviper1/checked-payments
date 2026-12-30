@@ -1,0 +1,24 @@
+{
+  "project": "Checked Payments",
+  "commit": "17cb1b76ffc0c3954f472ace170091e99c15515d",
+  "basis": "README and original test outcomes known before this check. This is an additional local functional check, not a blind prediction.",
+  "environment": "In-memory Cancun with SDK-format local ML-DSA-65 verification. Local chain ID 31337. No RPC. Synthetic amounts only. No transaction fees.",
+  "amountInBaseUnits": 1000000000000000,
+  "expectations": {
+    "normal_retry": [
+      ["hold", -120, "ok", 1, 0, "Held"],
+      ["release", -60, "ok", 0, 1, "Paid"],
+      ["release", -59, "NotHeld()", 0, 1, null]
+    ],
+    "deadline_payment": [
+      ["hold", -120, "ok", 1, 0, "Held"],
+      ["release", 0, "ok", 0, 1, "Paid"]
+    ],
+    "deadline_refund": [
+      ["hold", -120, "ok", 1, 0, "Held"],
+      ["refund", 0, "TooEarly()", 1, 0, null],
+      ["refund", 1, "ok", 0, 0, "Refunded"]
+    ]
+  },
+  "columns": ["method", "secondsRelativeToExpiry", "result", "heldInUnitsOfPayment", "recipientInUnitsOfPayment", "singleExpectedEvent"]
+}

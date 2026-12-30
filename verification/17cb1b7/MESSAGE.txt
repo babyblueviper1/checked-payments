@@ -1,0 +1,7 @@
+Fede, I reproduced all 15/15 checks on X Layer mainnet at 17cb1b7 using your unchanged simulator and real ML-DSA-65 signatures. All 15 result lines matched both local runs. Foundry also passed 9/9 with the mocked verifier.
+
+I checked the retry separately in a local EVM across two transactions. Same payment ID and calldata, one transfer and one Paid event. The retry returned NotHeld(). At expiry, release succeeded and a refund on a separate held payment returned TooEarly(). One second later that refund succeeded.
+
+My Python encoding also matched Solidity’s approvalDigest byte for byte on a sample payment. For the demo, I’d show the wallet looking up the original payment ID after a timeout so users can see it was already paid. I have the private traces and a test vector ready for the UI.
+
+The mainnet check used eth_call with state overrides. No deployment or real funds. ERC-8373 key binding remains a separate step.

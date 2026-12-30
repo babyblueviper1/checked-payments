@@ -1,0 +1,17 @@
+{
+  "chainId": 196,
+  "endpoint": "https://rpc.xlayer.tech",
+  "checks": [
+    {
+      "number": 79883695,
+      "hash": "0xc2e560eb4277babaf6d01f7efe619d43f0eb7b94204cc84241166d1673a0ccb9",
+      "timestamp": 1798652731
+    },
+    {
+      "number": 79883702,
+      "hash": "0x308527ae8e2aea220d231958b869a32df207d2be66fa1c346dd4891b8eafec81",
+      "timestamp": 1798652738
+    }
+  ],
+  "observedUTC": "2026-12-30T17:46:04Z"
+}

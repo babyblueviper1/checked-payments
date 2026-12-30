@@ -1,0 +1,38 @@
+{
+  "startUTC": "2026-12-30T17:45:31.852Z",
+  "commit": "17cb1b76ffc0c3954f472ace170091e99c15515d",
+  "tree": "84ab5ef7061b63b63ed50e98e4a11cb154439c15",
+  "simulatorSHA256": "db8b5cdbf074f563ca78e8e1fce6781fb6df30beba163ffa0e44b2c0b6a898fe",
+  "runtimeSHA256": {
+    "CheckedPayments": "5e602d6efc6a8b3e34d09c460e33b061ccef38d3773e32ffa923265ec829c2a0",
+    "Driver": "88c39367bff8f8f652cc92e54d70525432a10b6f8939f6954796c60f42bf1a7e"
+  },
+  "endpoint": "https://rpc.xlayer.tech",
+  "state": "latest with two code overrides and a synthetic driver balance",
+  "python": "3.12.3",
+  "cryptography": "50.0.0",
+  "backend": "OpenSSL 4.0.1 9 Jun 2026",
+  "cast": "cast Version: 1.7.1",
+  "network": "X Layer mainnet",
+  "chainId": 196,
+  "opening": {
+    "number": 79883695,
+    "hash": "0xc2e560eb4277babaf6d01f7efe619d43f0eb7b94204cc84241166d1673a0ccb9",
+    "timestamp": 1798652731
+  },
+  "simulatorStartUTC": "2026-12-30T17:45:32.483Z",
+  "simulatorExit": 0,
+  "simulatorEndUTC": "2026-12-30T17:45:39.129Z",
+  "closing": {
+    "number": 79883702,
+    "hash": "0x308527ae8e2aea220d231958b869a32df207d2be66fa1c346dd4891b8eafec81",
+    "timestamp": 1798652738
+  },
+  "endUTC": "2026-12-30T17:45:39.421Z",
+  "methods": {
+    "eth_blockNumber": 1,
+    "eth_call": 18,
+    "eth_chainId": 1,
+    "eth_getBlockByNumber": 2
+  }
+}
