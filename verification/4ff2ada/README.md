@@ -22,6 +22,8 @@ The two RPC calls used `latest` between observations of blocks 79,890,416 and 79
 
 The [ABI example](local/abi-example.json) is a byte-for-byte copy from [the earlier record](https://github.com/babyblueviper1/checked-payments/blob/c01f18872318429b8bbdeaa36448d7aee432c827/verification/17cb1b7/evidence/logs/abi-example.json). The reviewer reproduced its 32-byte digest. The compiled contract matches the earlier runtime SHA-256 `5e602d6efc6a8b3e34d09c460e33b061ccef38d3773e32ffa923265ec829c2a0`. The two commits have separate evidence. This version uses native OKB and a reviewer key hash. ERC-8373 address binding and a deployed payment are outside this run.
 
+Try the [two-state retry demo](demo/README.md) offline. The one-file page replays saved results from two earlier, local PR #1 traces on the identical contract runtime.
+
 ## Repeat the checks
 
 From the repository root, check the saved records offline with Python 3.12. The upstream suite exits with `sys.exit(bad > 0)`, so the successful exit is recorded as JSON `false`.

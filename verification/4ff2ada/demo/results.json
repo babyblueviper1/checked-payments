@@ -1,0 +1,79 @@
+{
+  "policy": "receiptos.wallet-reconciliation.v1",
+  "engineSHA256": "08734b15ed68e6a73552e139d423abe30a2610476038cfa3d3e00771085f2081",
+  "sourceCommit": "c01f18872318429b8bbdeaa36448d7aee432c827",
+  "runtimeSHA256": "5e602d6efc6a8b3e34d09c460e33b061ccef38d3773e32ffa923265ec829c2a0",
+  "decimals": 18,
+  "sources": [
+    {
+      "logSHA256": "31ea00b3f50b33c377b6e599b983675a01dd3edb29aa14a64295447f3bdef776",
+      "transactions": [
+        "ced4f4b09809ffbaa7b7f418bb7bc226be5991dd9f7b86d39c396127d74fd81f",
+        "4f6e7b13e8790c45a11a7d89c9a77839c6c9ea12e8cabf743437d405cd01a2cb"
+      ],
+      "recipientDeltaMinor": "1000000000000000",
+      "retryDeltaMinor": "0"
+    },
+    {
+      "logSHA256": "3cee88c299b6a9ee2b1dfaf65c2a46fd798f61f8f98cdd7e3b809099f445a726",
+      "transactions": [
+        "efbca2035085ddcd5201ac25f9c93e7f8b2281106ec2eec1e30ac93b034684f8",
+        "e9c863ee8a2d07284ccb0278fca08620adb89637dbd836ca23a2588ea27d2004"
+      ],
+      "recipientDeltaMinor": "1000000000000000",
+      "retryDeltaMinor": "0"
+    }
+  ],
+  "views": {
+    "partial": {
+      "order": {
+        "provider": "CheckedPayments",
+        "account": "31337:0xdddddddddddddddddddddddddddddddddddddddd",
+        "order_id": "payment-1",
+        "receipts": 2,
+        "lines": [
+          2,
+          3
+        ],
+        "outcome": "unknown",
+        "issue": "Unknown outcome · History gap",
+        "currency": "OKB",
+        "amount_minor": "1000000000000000",
+        "coverage": "partial",
+        "authorization": "single",
+        "settled": 0,
+        "pending": 1,
+        "duplicates": 0,
+        "unresolved": true,
+        "confirmed_minor": "0",
+        "risk_minor": "0"
+      },
+      "paidMinor": null
+    },
+    "complete": {
+      "order": {
+        "provider": "CheckedPayments",
+        "account": "31337:0xdddddddddddddddddddddddddddddddddddddddd",
+        "order_id": "payment-1",
+        "receipts": 2,
+        "lines": [
+          2,
+          3
+        ],
+        "outcome": "one",
+        "issue": "",
+        "currency": "OKB",
+        "amount_minor": "1000000000000000",
+        "coverage": "complete",
+        "authorization": "single",
+        "settled": 1,
+        "pending": 0,
+        "duplicates": 0,
+        "unresolved": false,
+        "confirmed_minor": "0",
+        "risk_minor": "0"
+      },
+      "paidMinor": "1000000000000000"
+    }
+  }
+}
