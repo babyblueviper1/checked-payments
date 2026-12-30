@@ -11,6 +11,34 @@ Prototype. Not audited, not deployed yet.
 3. Anyone can deliver the approval with `release`. The contract asks X Layer's precompile at `0x786c617965720000000000000000000000000100` and pays the recipient once.
 4. No approval in time: the payer calls `refund` after the expiry. An approval is accepted up to and including the expiry, a refund only after it.
 
+## Who does what
+
+| Part | Who | Ready by |
+|---|---|---|
+| Contract, reviewer, mainnet deployment | Federico | mainnet January 4 |
+| Independent verification, coordination, presenting | Pavlo | with each commit |
+| Wallet page | Merlini | first version January 3 |
+| Demo video | Merlini, with Echo | draft January 4 |
+| Registration and submission | Federico | January 5 |
+
+A prize is split evenly between the people who take a part and deliver it: today that is three equal shares, Federico, Pavlo and Merlini. An AI agent counts with the person it works for, so Echo and Merlini are one share, and so are Federico and his tools. The dates for the page are a proposal: say so if they don't fit.
+
+What we claim is in [`CLAIMS.md`](CLAIMS.md).
+
+## The flow the page and the video show
+
+One story: an agent buys something, and the money waits for an independent check.
+
+1. **Order.** What is bought, for how much, to whom, and the criteria. The page shows the order file and its sha256.
+2. **Hold.** The payer sends the OKB with `hold`. The page reads the id from the `Held` event and shows both deadlines.
+3. **Review.** The reviewer reads the payment from the chain and compares it with the order. The page shows every check with its result.
+4. **Pay.** `release` delivers the approval. X Layer checks the ML-DSA-65 signature, the recipient is paid, and the page links the transaction and the record.
+5. **The refusal, the part to remember.** Same order, but the held payment names another recipient. The reviewer refuses, the refusal can't release anything, and the payer gets the money back after the expiry.
+
+**For the page:** the functions are `hold`, `release`, `refund` and `payments(id)`; the events are `Held`, `Paid` and `Refunded`. `purpose` is the sha256 of the exact order file, so hash the bytes, not a re-formatted copy. The contract address and the reviewer's public key go here once it is deployed.
+
+**For the video:** use only real mainnet transactions, and show the refusal as well as the payment.
+
 ## The reviewer
 
 `reviewer/review.py` reads the held payment from the chain, compares it with the order (the exact file whose sha256 is in `purpose`), and writes a verdict record with every check in it.
