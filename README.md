@@ -26,7 +26,9 @@ It does not yet check that what was bought was delivered or meets the criteria. 
 - **Two deadlines.** The reviewer signs only while at least 120 seconds are left before the expiry. An approval that is already signed stays valid up to and including the expiry. Show "last moment to ask for a review" and "last moment to pay" separately.
 - **After a timeout, look up the payment id before offering anything else.** A repeated `release` returns `NotHeld()`, which only says the payment is no longer held. `payments(id)` says whether it was paid or refunded.
 
-Both points come from the independent verification in [`verification/`](verification/).
+- **If that lookup times out too, say "Payment status unknown" and offer "Check again".** Don't offer to pay again while the status is unknown: a new `hold` is a new payment.
+
+These points come from the independent verification in [`verification/`](verification/).
 
 ## What it does not do
 
