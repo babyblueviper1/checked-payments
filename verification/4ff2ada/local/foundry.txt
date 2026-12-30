@@ -1,0 +1,15 @@
+No files changed, compilation skipped
+
+Ran 9 tests for test/CheckedPayments.t.sol:CheckedPaymentsTest
+[PASS] test_chain_without_the_precompile_never_pays() (gas: 543518)
+[PASS] test_no_refund_after_payment() (gas: 583222)
+[PASS] test_no_refund_at_the_expiry_itself() (gas: 295197)
+[PASS] test_no_release_after_expiry() (gas: 537186)
+[PASS] test_only_the_payer_gets_a_refund() (gas: 294546)
+[PASS] test_recipient_that_refuses_leaves_it_refundable() (gas: 609339)
+[PASS] test_reentry_pays_once() (gas: 1504708)
+[PASS] test_refund_after_expiry_returns_all_once() (gas: 549739)
+[PASS] test_release_at_the_expiry_itself() (gas: 581589)
+Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 8.47ms (5.43ms CPU time)
+
+Ran 1 test suite in 22.07ms (8.47ms CPU time): 9 tests passed, 0 failed, 0 skipped (9 total tests)

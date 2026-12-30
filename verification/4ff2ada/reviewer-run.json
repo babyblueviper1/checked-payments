@@ -1,0 +1,74 @@
+{
+  "commit": "4ff2adabd1f71d01dee735092cdbebf8ceb36e6c",
+  "startedUTC": "2026-12-30T19:37:31.861Z",
+  "python": "3.12.3",
+  "cryptography": "50.0.0",
+  "runtimeSHA256": "5e602d6efc6a8b3e34d09c460e33b061ccef38d3773e32ffa923265ec829c2a0",
+  "testSHA256": "6f75ac1fcde4f2be9182879b5dbaaf6d5046499693e312a1c8b0ed315044a454",
+  "reviewerSHA256": "fbf6363728d88f87057ca1a8643b200f684b15442ee101c82a6adff33fbfdce6",
+  "endpoint": "https://rpc.xlayer.tech",
+  "precompile": "0x786c617965720000000000000000000000000100",
+  "local": "Anvil, chain ID 196, mocked signature precompile",
+  "remote": "Two eth_call signature checks on X Layer at latest",
+  "calls": [
+    {
+      "startUTC": "2026-12-30T19:37:34.303Z",
+      "tag": "latest",
+      "method": "eth_call",
+      "inputBytes": 5293,
+      "inputSHA256": "07847b2d00d3e1cec8b36d8d3ade66df49e037694bde29fdb98a64bbc01b77f6",
+      "requestSHA256": "8eafba34b4993df53933791160f2bd5c4ec1a94b81958500cdeb1f324286311f",
+      "endUTC": "2026-12-30T19:37:34.614Z",
+      "responseSHA256": "a5f25615c506ddc1e17a8bf4843b0a0028145282feea4ce834a406d0cc4cec5b",
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000001"
+    },
+    {
+      "startUTC": "2026-12-30T19:37:34.616Z",
+      "tag": "latest",
+      "method": "eth_call",
+      "inputBytes": 5293,
+      "inputSHA256": "a0c80078225ecb2e943a6bf8e13e7985baa4e76a28273064164574a15b1a809b",
+      "requestSHA256": "5b88c07e4e5855648cbf6526950ca9b55c13ec5b30b9c24321195c047765cc11",
+      "endUTC": "2026-12-30T19:37:34.927Z",
+      "responseSHA256": "55ba97afa8356e432f56e986f6cf0b730fe5f22f4872d13937895c072f0a6bae",
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ],
+  "chainId": 196,
+  "opening": {
+    "number": 79890416,
+    "hash": "0xcd7366293ff8e1503467245b1a832d5eab90568143d71a9424086bb41b7f4c92",
+    "time": 1798659452
+  },
+  "exitCode": false,
+  "checks": [
+    "ok   key file is private",
+    "ok   good payment approved",
+    "ok   verdict is the digest of the record",
+    "ok   approval delivered, recipient paid in full",
+    "ok   refused: already paid -> ['payment_is_held']",
+    "ok   refused: payment that does not exist -> ['payment_is_held', 'reviewer_is_us', 'order_is_the_one_paid_for', 'recipient_matches_order', 'amount_matches_order', 'payer_is_not_recipient', 'time_left_to_deliver']",
+    "ok   refused: held for another recipient -> ['recipient_matches_order']",
+    "ok   refused: other amount than the order -> ['amount_matches_order']",
+    "ok   refused: another order shown to the reviewer -> ['order_is_the_one_paid_for']",
+    "ok   refused: one space added to the order -> ['order_is_the_one_paid_for']",
+    "ok   refused: no criteria -> ['criteria_are_stated']",
+    "ok   refused: does not say what is bought -> ['order_says_what_is_bought']",
+    "ok   refused: order that is not JSON -> ['recipient_matches_order', 'amount_matches_order', 'order_says_what_is_bought', 'criteria_are_stated']",
+    "ok   refused: amount given twice -> ['recipient_matches_order', 'amount_matches_order', 'order_says_what_is_bought', 'criteria_are_stated']",
+    "ok   refused: amount as a number, not text -> ['amount_matches_order']",
+    "ok   refused: payer pays itself -> ['payer_is_not_recipient']",
+    "ok   refused: another reviewer was chosen -> ['reviewer_is_us']",
+    "ok   refused: too little time left -> ['time_left_to_deliver']",
+    "ok   refusal is signed, over bytes that are never a 32-byte approval digest",
+    "ok   X Layer mainnet accepts the approval signature",
+    "ok   X Layer mainnet rejects a refusal used as an approval"
+  ],
+  "summary": "21 of 21 pass",
+  "closing": {
+    "number": 79890419,
+    "hash": "0x3291443c173aa9889aa7e278a1ae28cd3376cc79481c4a4885187a241379b231",
+    "time": 1798659455
+  },
+  "endedUTC": "2026-12-30T19:37:35.874Z"
+}
