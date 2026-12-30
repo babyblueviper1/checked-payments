@@ -1,0 +1,30 @@
+# Checked payments on X Layer
+
+A payment that only moves after an independent reviewer has approved exactly that payment, with a post-quantum signature that X Layer verifies on chain.
+
+Prototype. Not audited, not deployed yet.
+
+## How it works
+
+1. The payer calls `hold` with the money, the recipient, a purpose (sha256 of the text the reviewer reads), the reviewer's key (sha256 of an ML-DSA-65 public key) and an expiry.
+2. The reviewer checks the payment and signs `approvalDigest(id, verdict)` with ML-DSA-65 (FIPS 204, empty context). The digest fixes the chain, the contract, the payment id, payer, recipient, amount, purpose, reviewer key, expiry and the digest of the full verdict record.
+3. Anyone can deliver the approval with `release`. The contract asks X Layer's precompile at `0x786c617965720000000000000000000000000100` and pays the recipient once.
+4. No approval in time: the payer calls `refund` after the expiry. An approval is accepted up to and including the expiry, a refund only after it.
+
+## What it does not do
+
+- It does not judge the payment. That is the reviewer's work, and the payer chooses the reviewer.
+- It does not check that the reviewer's key belongs to a known party. That is what an ERC-8373 key binding is for; not wired in yet.
+- The payer cannot cancel before the expiry.
+- Native OKB only; no tokens yet.
+
+## Run the checks
+
+```
+forge test                  # 9 tests: refunds, expiry, reentry, a chain without the precompile (signature check mocked)
+forge build
+pip install cryptography    # 48 or later, for ML-DSA-65
+python3 test/simulate.py    # 15 checks with real signatures against X Layer mainnet, by eth_call: nothing is sent
+```
+
+`src/Driver.sol` is only used by the simulation and is never deployed.
