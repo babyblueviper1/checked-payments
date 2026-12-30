@@ -11,6 +11,16 @@ Prototype. Not audited, not deployed yet.
 3. Anyone can deliver the approval with `release`. The contract asks X Layer's precompile at `0x786c617965720000000000000000000000000100` and pays the recipient once.
 4. No approval in time: the payer calls `refund` after the expiry. An approval is accepted up to and including the expiry, a refund only after it.
 
+## The reviewer
+
+`reviewer/review.py` reads the held payment from the chain, compares it with the order (the exact file whose sha256 is in `purpose`), and writes a verdict record with every check in it.
+
+- **Approve** only if all nine checks pass: still held, we are the chosen reviewer, the order is the one paid for, same recipient, same amount, it says what is bought, it states criteria, the payer is not the recipient, and there is time left to deliver.
+- **Refuse** otherwise. A refusal is signed too, but over other bytes, so it can never release money.
+- It computes the digest itself and signs nothing if the contract asks for a different one.
+
+It does not yet check that what was bought was delivered or meets the criteria. The record says so.
+
 ## What it does not do
 
 - It does not judge the payment. That is the reviewer's work, and the payer chooses the reviewer.
@@ -25,6 +35,11 @@ forge test                  # 9 tests: refunds, expiry, reentry, a chain without
 forge build
 pip install cryptography    # needs ML-DSA-65; run with 50.0.0
 python3 test/simulate.py    # 15 checks with real signatures against X Layer mainnet, by eth_call: nothing is sent
+```
+
+```
+pip install eth-abi eth-utils "eth-hash[pycryptodome]"
+python3 test/reviewer_test.py    # 21 checks of the reviewer on a local chain; two of them ask X Layer mainnet
 ```
 
 `src/Driver.sol` is only used by the simulation and is never deployed.
