@@ -1,0 +1,64 @@
+{
+  "scope": "synthetic ABI example only, local Cancun, identifier is a stand-in, no signature",
+  "fields": [
+    {
+      "name": "domain",
+      "type": "bytes32",
+      "value": "0x67fbe071e135b61b4793ee05257ee8501a2832fadd24ab42a140b080d226548a"
+    },
+    {
+      "name": "chainId",
+      "type": "uint256",
+      "value": 31337
+    },
+    {
+      "name": "contract",
+      "type": "address",
+      "value": "0xdddddddddddddddddddddddddddddddddddddddd"
+    },
+    {
+      "name": "id",
+      "type": "uint256",
+      "value": 1
+    },
+    {
+      "name": "payer",
+      "type": "address",
+      "value": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "name": "recipient",
+      "type": "address",
+      "value": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    {
+      "name": "amount",
+      "type": "uint256",
+      "value": 1000000000000000
+    },
+    {
+      "name": "purpose",
+      "type": "bytes32",
+      "value": "0xc98014d9c9546cbb4a0a40b75de6c6eb2f78ef66cd5e971a5672a00aef3ee21d"
+    },
+    {
+      "name": "reviewerKey",
+      "type": "bytes32",
+      "value": "0x7e626d34eda30645c10668389cb559c44962eb35a85ad78aa26f40c728e338f0"
+    },
+    {
+      "name": "expires",
+      "type": "uint64",
+      "value": 1800000000
+    },
+    {
+      "name": "verdict",
+      "type": "bytes32",
+      "value": "0x506c2697be29d78bcc33f1333e84af9628d02dfdd5e17fb7687d7738295e5fa7"
+    }
+  ],
+  "abiLength": 352,
+  "pythonKeccak": "0x75159b874cb24607d0798a54caf9dc002a18c76f296041c8771779d571e4a882",
+  "solidityDigest": "0x75159b874cb24607d0798a54caf9dc002a18c76f296041c8771779d571e4a882",
+  "match": true
+}

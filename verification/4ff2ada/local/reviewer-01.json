@@ -1,0 +1,52 @@
+{
+  "commit": "4ff2adabd1f71d01dee735092cdbebf8ceb36e6c",
+  "runtimeSHA256": "5e602d6efc6a8b3e34d09c460e33b061ccef38d3773e32ffa923265ec829c2a0",
+  "startedUTC": "2026-12-30T18:31:15Z",
+  "endedUTC": "2026-12-30T18:31:16Z",
+  "python": "3.12.3",
+  "cryptography": "50.0.0",
+  "externalRPC": false,
+  "localRequests": 113,
+  "environment": "Local Anvil 196 with upstream mocked precompile. The two external RPC checks were redirected to local cryptography. Not a network measurement.",
+  "originalLocalCases": [
+    "ok   key file is private",
+    "ok   good payment approved",
+    "ok   verdict is the digest of the record",
+    "ok   approval delivered, recipient paid in full",
+    "ok   refused: already paid -> ['payment_is_held']",
+    "ok   refused: payment that does not exist -> ['payment_is_held', 'reviewer_is_us', 'order_is_the_one_paid_for', 'recipient_matches_order', 'amount_matches_order', 'payer_is_not_recipient', 'time_left_to_deliver']",
+    "ok   refused: held for another recipient -> ['recipient_matches_order']",
+    "ok   refused: other amount than the order -> ['amount_matches_order']",
+    "ok   refused: another order shown to the reviewer -> ['order_is_the_one_paid_for']",
+    "ok   refused: one space added to the order -> ['order_is_the_one_paid_for']",
+    "ok   refused: no criteria -> ['criteria_are_stated']",
+    "ok   refused: does not say what is bought -> ['order_says_what_is_bought']",
+    "ok   refused: order that is not JSON -> ['recipient_matches_order', 'amount_matches_order', 'order_says_what_is_bought', 'criteria_are_stated']",
+    "ok   refused: amount given twice -> ['recipient_matches_order', 'amount_matches_order', 'order_says_what_is_bought', 'criteria_are_stated']",
+    "ok   refused: amount as a number, not text -> ['amount_matches_order']",
+    "ok   refused: payer pays itself -> ['payer_is_not_recipient']",
+    "ok   refused: another reviewer was chosen -> ['reviewer_is_us']",
+    "ok   refused: too little time left -> ['time_left_to_deliver']",
+    "ok   refusal is signed, over bytes that are never a 32-byte approval digest"
+  ],
+  "originalLocalPassed": 19,
+  "localOnlySignatureChecks": {
+    "approvalAccepted": true,
+    "refusalAsApprovalAccepted": false
+  },
+  "supplemental": {
+    "priorFixtureDigest": "0x75159b874cb24607d0798a54caf9dc002a18c76f296041c8771779d571e4a882",
+    "reviewerChecksBySecondsRemaining": {
+      "119": {
+        "passed": 8,
+        "failed": [
+          "time_left_to_deliver"
+        ]
+      },
+      "120": {
+        "passed": 9,
+        "failed": []
+      }
+    }
+  }
+}
