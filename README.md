@@ -23,7 +23,7 @@ Prototype. Not audited, not deployed yet.
 ```
 forge test                  # 9 tests: refunds, expiry, reentry, a chain without the precompile (signature check mocked)
 forge build
-pip install cryptography    # 48 or later, for ML-DSA-65
+pip install cryptography    # needs ML-DSA-65; run with 50.0.0
 python3 test/simulate.py    # 15 checks with real signatures against X Layer mainnet, by eth_call: nothing is sent
 ```
 
