@@ -20,7 +20,7 @@ This page is enough to work out the expected results without reading the code.
 
 with `DOMAIN = keccak256("CheckedPayments.v1.approve")`, `purpose` = sha256 of the order file, `reviewerKey` = sha256 of the reviewer's public key, `verdict` = the digest of the reviewer's record (exact rule under "The record and its digest").
 
-**Events.** One per successful call. A call that fails emits none.
+**Events.** Each successful hold, release or refund emits its corresponding event, exactly one. A call that fails emits none.
 
 - `Held(uint256 indexed id, address indexed payer, address indexed to, uint256 amount, bytes32 purpose, bytes32 reviewerKey, uint64 expires)`
 - `Paid(uint256 indexed id, bytes32 indexed verdict)`: `verdict` is the one given to `release`, so it ties the payment to the reviewer's record.
