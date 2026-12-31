@@ -49,6 +49,8 @@ def checks(p, order_bytes, my_key, now):
             ("order_says_what_is_bought", bool(s("buy").strip())), ("criteria_are_stated", isinstance(crit, list) and bool(crit) and all(isinstance(c, str) and c.strip() for c in crit)),
             ("payer_is_not_recipient", p["payer"].lower() != p["to"].lower()), ("time_left_to_deliver", p["expires"] - now >= MIN_LEFT)]
 
+SCOPE = {True: "The payment matches the order it names. Not checked: whether what was bought is delivered or meets the criteria.",
+         False: "Not approved: at least one check failed, see checks. Not checked: whether what was bought is delivered or meets the criteria."}
 def review(key, contract, i, order_bytes):
     contract = to_checksum_address(contract); block = rpc("eth_getBlockByNumber", "latest", False); at = block["number"]; now = int(block["timestamp"], 16); chain = int(rpc("eth_chainId"), 16)
     f = decode(["address", "uint64", "uint8", "address", "uint256", "bytes32", "bytes32"], view(contract, "payments(uint256)", ["uint256"], [i], at))
@@ -56,7 +58,7 @@ def review(key, contract, i, order_bytes):
     pk = key.public_key().public_bytes_raw(); C = checks(p, order_bytes, sha(pk), now); ok = all(x for _, x in C)
     record = {"type": "CheckedPayments.verdict.v1", "decision": "approve" if ok else "refuse", "chain_id": str(chain), "contract": contract, "payment_id": str(i), "payer": p["payer"], "recipient": p["to"],
               "amount_wei": str(p["amount"]), "purpose": hx(p["purpose"]), "order_sha256": hx(sha(order_bytes)), "reviewer_key": hx(sha(pk)), "expires": str(p["expires"]), "read_at_block": str(int(at, 16)),
-              "checks": [{"name": n, "passed": x} for n, x in C], "scope": "The payment matches the order it names. Not checked: whether what was bought is delivered or meets the criteria."}
+              "checks": [{"name": n, "passed": x} for n, x in C], "scope": SCOPE[ok]}
     v = sha(canon(record)); out = {"record": record, "verdict": hx(v), "public_key": hx(pk)}
     if not ok: return {**out, "refusal_signature": hx(key.sign(REFUSE + v))}
     d = approval_digest(chain, contract, i, p, v)

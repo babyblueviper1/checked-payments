@@ -31,7 +31,7 @@ The only clock is `block.timestamp` of the block that carries the transaction, i
 | `refund` | `block.timestamp > expires` (the boundary is outside) | `expires` itself fails, `TooEarly` |
 | the reviewer approves | `expires - t >= 120`, `t` = timestamp of the latest block it read | `119` is refused |
 
-So at every moment exactly one of `release` and `refund` is open for a held payment.
+So for a held payment, at every moment, exactly one of `release` and `refund` passes the time check. The other conditions still apply: `release` also needs a valid approval, `refund` also needs the payer.
 
 ## The contract
 
@@ -51,7 +51,7 @@ So at every moment exactly one of `release` and `refund` is open for a held paym
 
 12. It signs an approval only if the payment is still held, names this reviewer, carries this order's sha256, matches the order's recipient and amount, the order says what is bought and states criteria, the payer is not the recipient, and at least 120 seconds are left.
     The order is a JSON object with `pay_to` (address), `amount_wei` (a string), `buy` (text) and `criteria` (a list of at least one text). An order that names a key twice is refused.
-13. Otherwise it signs a refusal over other bytes. A refusal cannot release a payment.
+13. Otherwise it signs a refusal over other bytes. A refusal cannot release a payment. Its record names every check and whether it passed, and its `scope` says that the payment was not approved.
 14. It works out the signed message itself and signs nothing if the contract gives a different one.
 
 ## Not claimed

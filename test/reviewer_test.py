@@ -28,7 +28,7 @@ try:
         now = int(R.rpc("eth_getBlockByNumber", "latest", False)["timestamp"], 16)
         send(P, call("hold(address,bytes32,bytes32,uint64)", ["address", "bytes32", "bytes32", "uint64"], [to, purpose or R.sha(o), bytes.fromhex(k[2:]), now + left]), C, value); return int(R.view(C, "count()", [], [], "latest").hex(), 16)
     failed = lambda r: [c["name"] for c in r["record"]["checks"] if not c["passed"]]
-    def refused(name, r, why): ck(f"refused: {name} -> {failed(r)}", r["record"]["decision"] == "refuse" and why in failed(r) and "approval_signature" not in r and "approval_digest" not in r)
+    def refused(name, r, why): ck(f"refused: {name} -> {failed(r)}", r["record"]["decision"] == "refuse" and why in failed(r) and "approval_signature" not in r and "approval_digest" not in r and r["record"]["scope"].startswith("Not approved") and "matches" not in r["record"]["scope"])
     o = order(); i = hold(o); r = R.review(key, C, i, o); b = lambda x: bytes.fromhex(x[2:]); ck("good payment approved", r["record"]["decision"] == "approve" and not failed(r))
     ck("verdict is the digest of the record", R.sha(R.canon(r["record"])) == b(r["verdict"]))
     before = int(R.rpc("eth_getBalance", TO, "latest"), 16); rel = call("release(uint256,bytes32,bytes,bytes)", ["uint256", "bytes32", "bytes", "bytes"], [i, b(r["verdict"]), b(r["public_key"]), b(r["approval_signature"])])
