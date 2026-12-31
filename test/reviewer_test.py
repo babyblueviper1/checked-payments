@@ -45,5 +45,8 @@ try:
     ck("X Layer mainnet accepts the approval signature", pre(r["approval_signature"], r["approval_digest"]) == 1)
     dz = R.hx(R.approval_digest(196, C, int(z["record"]["payment_id"]), {"payer": z["record"]["payer"], "to": z["record"]["recipient"], "amount": int(z["record"]["amount_wei"]), "purpose": b(z["record"]["purpose"]), "reviewerKey": b(rk), "expires": int(z["record"]["expires"])}, b(z["verdict"])))
     ck("X Layer mainnet rejects a refusal used as an approval", pre(z["refusal_signature"], dz) == 0)
+    import re, pathlib
+    m = (pathlib.Path(__file__).parent.parent / "CLAIMS.md").read_text(); e = re.search(r"```\n(\{.*?\})\n```", m, re.S)[1].encode(); v = R.sha(e)
+    ck("the claim list's example record is canonical and its digests are right", R.canon(json.loads(e)) == e and R.hx(v) in m and R.hx(R.REFUSE + v) in m)
 finally: A.terminate()
 print(f"{n - bad} of {n} pass"); sys.exit(bad > 0)
