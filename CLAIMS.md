@@ -1,6 +1,6 @@
 # What Checked Payments claims
 
-Draft, open for changes until 2026-12-31 20:00 UTC. The commit that freezes it will be named here. After that, a change is a new numbered version, never a silent edit.
+Version 1, frozen 2026-12-31 20:00 UTC. A change is a new numbered version, never a silent edit.
 
 This page is enough to work out the expected results without reading the code.
 
