@@ -20,6 +20,19 @@ This page is enough to work out the expected results without reading the code.
 
 with `DOMAIN = keccak256("CheckedPayments.v1.approve")`, `purpose` = sha256 of the order file, `reviewerKey` = sha256 of the reviewer's public key, `verdict` = the digest of the reviewer's full record.
 
+## Time
+
+The only clock is `block.timestamp` of the block that carries the transaction, in whole unix seconds. `expires` is in the same unit. Nothing happens by itself: until someone calls `release` or `refund`, the payment stays held.
+
+| Call | Allowed when | One second further |
+|---|---|---|
+| `hold` | `expires > block.timestamp` | `expires == block.timestamp` fails, `BadInput` |
+| `release` | `block.timestamp <= expires` (the boundary is inside) | `expires + 1` fails, `TooLate` |
+| `refund` | `block.timestamp > expires` (the boundary is outside) | `expires` itself fails, `TooEarly` |
+| the reviewer approves | `expires - t >= 120`, `t` = timestamp of the latest block it read | `119` is refused |
+
+So at every moment exactly one of `release` and `refund` is open for a held payment.
+
 ## The contract
 
 1. A held payment is paid only when `release` gets a valid ML-DSA-65 signature over exactly that payment's signed message, by the key whose sha256 is `reviewerKey`.
@@ -49,3 +62,31 @@ with `DOMAIN = keccak256("CheckedPayments.v1.approve")`, `purpose` = sha256 of t
 - That the rest of the chain is post-quantum. The payer's own transaction is signed the usual way.
 - Tokens. Native OKB only.
 - An audit.
+
+## Worked example of the signed bytes
+
+Made-up values, not a real payment. The contract address is one from a local test chain. The contract's own `approvalDigest` returned the same digest there.
+
+- order file, exactly these bytes with no newline at the end:
+  `{"amount_wei":"1000000000000000","buy":"one report","criteria":["10 pages","5 sources"],"pay_to":"0x70997970C51812dc3A010C7d01b50e0d17dc79C8"}`
+- `purpose` = sha256 of those bytes
+- `reviewerKey` = sha256 of the ML-DSA-65 public key made from the 32-byte seed `00 01 02 ... 1f` (its first 32 bytes are `0x48683d91978e31eb3dddb8b0473482d2b88a5f625949fd8f58a561e696bd4c27`). Never use this key.
+- `verdict` = sha256 of the text `example verdict`. In real use it is the digest of the reviewer's record.
+
+| # | Field | Value | 32-byte word |
+|---|---|---|---|
+| 1 | DOMAIN | as in the word | `67fbe071e135b61b4793ee05257ee8501a2832fadd24ab42a140b080d226548a` |
+| 2 | chainId | `196` | `00000000000000000000000000000000000000000000000000000000000000c4` |
+| 3 | contract | `0x5FbDB2315678afecb367f032d93F642f64180aa3` | `0000000000000000000000005fbdb2315678afecb367f032d93f642f64180aa3` |
+| 4 | id | `1` | `0000000000000000000000000000000000000000000000000000000000000001` |
+| 5 | payer | `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266` | `000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb92266` |
+| 6 | to | `0x70997970C51812dc3A010C7d01b50e0d17dc79C8` | `00000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8` |
+| 7 | amount | `1000000000000000` | `00000000000000000000000000000000000000000000000000038d7ea4c68000` |
+| 8 | purpose | as in the word | `4037c772aaa94653dbcfa298683361912da524188f27edbb5e468e3e3d71b7f9` |
+| 9 | reviewerKey | as in the word | `d666806e11cee19a7c989f7445f90dd419cf4d2d51db8c0fdb4c0f0a542238c9` |
+| 10 | expires | `1830297600` | `000000000000000000000000000000000000000000000000000000006d182000` |
+| 11 | verdict | as in the word | `506c2697be29d78bcc33f1333e84af9628d02dfdd5e17fb7687d7738295e5fa7` |
+
+The bytes that are hashed are the 11 words in this order, 352 bytes, nothing between them.
+
+keccak256 of them, and so the 32-byte message that is signed: `0x72a390da6e1abc72059f725fa7532e040d9510d4546cb5c787a5c111cb19e562`
