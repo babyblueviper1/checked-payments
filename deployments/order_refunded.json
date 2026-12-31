@@ -1,0 +1,8 @@
+{
+ "pay_to": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+ "amount_wei": "2000000000000000",
+ "buy": "Trial order, first run on mainnet: left without an approval on purpose, to show the refund.",
+ "criteria": [
+  "None is checked: no approval is requested for this payment"
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "pay_to": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+ "amount_wei": "2000000000000000",
+ "buy": "Trial order, first run on mainnet: the text of the claim list of Checked Payments, one file.",
+ "criteria": [
+  "The file is the frozen version of CLAIMS.md",
+  "Its sha256 is the one posted to the team on 2026-12-31"
+ ]
+}
