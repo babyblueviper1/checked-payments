@@ -95,7 +95,7 @@ python3 test/simulate.py    # 15 checks with real signatures against X Layer mai
 
 ```
 pip install eth-abi eth-utils "eth-hash[pycryptodome]"
-python3 test/reviewer_test.py    # 21 checks of the reviewer on a local chain; two of them ask X Layer mainnet
+python3 test/reviewer_test.py    # 22 checks of the reviewer on a local chain; two of them ask X Layer mainnet
 ```
 
 `src/Driver.sol` is only used by the simulation and is never deployed.
