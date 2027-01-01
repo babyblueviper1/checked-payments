@@ -51,7 +51,15 @@ One story: an agent buys something, and the money waits for an independent check
 - **Refuse** otherwise. A refusal is signed too, but over other bytes, so it can never release money.
 - It computes the digest itself and signs nothing if the contract asks for a different one.
 
-It does not yet check that what was bought was delivered or meets the criteria. The record says so.
+It does not check that what was bought was delivered or meets the criteria. The record says so.
+
+### When a program can judge the work
+
+If the order names a check program, `reviewer/review_work.py` runs it on the delivered file, in a sandbox without network, and approves only if it passes. The program's sha256 is in the order, so it is fixed before the money is held. Claims and limits: [`CLAIMS-WORK.md`](CLAIMS-WORK.md). Example with good and bad work: [`examples/work`](examples/work).
+
+```
+forge build && python3 test/work_test.py    # 19 checks on a local chain, Linux with bubblewrap
+```
 
 ## What a wallet should show
 
