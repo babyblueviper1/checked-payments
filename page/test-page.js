@@ -12,11 +12,24 @@ const ACCOUNT = "0x1111111111111111111111111111111111111111";
 const SELLER = "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9";
 const ORDER = JSON.stringify({ amount_wei: "1000000000000000", buy: "a test", criteria: ["it is done"], pay_to: SELLER });
 const HASH = "0x" + "ab".repeat(32);
-const heldReceipt = id => ({ status: "0x1", logs: [{ address: c.CONTRACT, topics: [w.HELD, "0x" + id.toString(16).padStart(64, "0")] }] });
+const txReceipt = { transactionHash: HASH, from: ACCOUNT, to: c.CONTRACT };
+const heldReceipt = id => ({ ...txReceipt, status: "0x1", logs: [{
+  address: c.CONTRACT, topics: [w.HELD, ...[id, ACCOUNT, SELLER].map(v => "0x" + c.word(v))]
+}] });
+
+// A new page gets a fresh VM. Only the tab's storage survives a reload.
+function tabStorage() {
+  const items = new Map();
+  return {
+    getItem: k => items.get(k) ?? null,
+    setItem: (k, v) => items.set(k, String(v)),
+    removeItem: k => items.delete(k)
+  };
+}
 
 function page(opts) {
   const o = Object.assign({ chainAtSend: "0xc4", sendHangs: false }, opts);
-  const sent = [];
+  const sent = [], queries = [];
   let clock = 1_767_225_600_000, receipt = o.receipt || null;
   const el = () => ({
     value: "", textContent: "", hidden: false, disabled: false, className: "", children: [], listeners: {},
@@ -39,14 +52,18 @@ function page(opts) {
   };
   async function fetch(url, init) {
     if (!init) return { arrayBuffer: async () => new ArrayBuffer(0) };
-    const { method } = JSON.parse(init.body);
+    const { method, params } = JSON.parse(init.body);
+    if (method === "eth_getTransactionReceipt") {
+      queries.push(params[0]);
+      if (o.pausePoll) { o.pausePoll(); return new Promise(() => {}); }
+    }
     const result = method === "eth_getBlockByNumber" ? { timestamp: "0x" + Math.floor(clock / 1000).toString(16) }
       : method === "eth_call" ? "0x" + "0".repeat(448)
       : method === "eth_getTransactionReceipt" ? receipt : null;
     return { json: async () => ({ jsonrpc: "2.0", id: 1, result }) };
   }
   const ctx = {
-    document, fetch, crypto: globalThis.crypto, TextEncoder, URL, Blob, console,
+    document, fetch, sessionStorage: o.sessionStorage || tabStorage(), crypto: globalThis.crypto, TextEncoder, URL, Blob, console,
     setTimeout: (f, ms) => { clock += ms || 0; Promise.resolve().then(f); }
   };
   ctx.window = ctx; ctx.ethereum = ethereum;
@@ -57,7 +74,7 @@ function page(opts) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, "wallet.js"), "utf8"), ctx);
   document.getElementById("neworder").value = ORDER;
   document.getElementById("mins").value = "60";
-  return { els, sent, text, click, setReceipt: r => { receipt = r; } };
+  return { els, sent, queries, text, click, setReceipt: r => { receipt = r; } };
 }
 
 (async () => {
@@ -118,7 +135,52 @@ function page(opts) {
     await q.click("hold");
     ok("a refusal before sending gives the button back", q.els.hold.disabled === false);
   }
-  // 4. The first paragraph says only what the claim list says.
+  // 4. Reload during the first receipt lookup, before the page times out.
+  {
+    const sessionStorage = tabStorage();
+    await new Promise(pausePoll => { page({ sessionStorage, pausePoll }).click("hold"); });
+    const p = page({ sessionStorage });
+    ok("reload while waiting: original hash shown and hold disabled", p.text("holdres").includes(HASH) && p.els.hold.disabled);
+    await p.click("lookbtn");
+    ok("reload: Check again queries the original hash", p.queries.length > 0 && p.queries.every(h => h === HASH));
+    ok("reload: no receipt yet, hold stays off", p.els.hold.disabled && !p.sent.length);
+    p.setReceipt({ ...heldReceipt(41), transactionHash: "0x" + "cd".repeat(32) });
+    await p.click("lookbtn");
+    ok("reload: a receipt for another hash leaves hold off", p.els.hold.disabled && /still unknown/i.test(p.text("lookres")));
+    p.setReceipt({ ...heldReceipt(41), logs: [] });
+    await p.click("lookbtn");
+    ok("reload: success without the Held event leaves hold off", p.els.hold.disabled && /still unknown/i.test(p.text("lookres")));
+    p.setReceipt(heldReceipt(42));
+    await p.click("lookbtn");
+    ok("reload: the original Held event restores payment 42", p.els.lookid && p.els.lookid.value === "42" && !p.els.hold.disabled && !p.sent.length);
+    ok("reload after success: pending state cleared", !page({ sessionStorage }).els.hold.disabled);
+  }
+  // 5. Reload after timeout. A confirmed revert also resolves the original hold.
+  {
+    const sessionStorage = tabStorage();
+    const first = page({ sessionStorage });
+    await first.click("hold");
+    const p = page({ sessionStorage });
+    ok("reload after timeout: still waiting for the original transaction", p.els.hold.disabled && p.text("holdres").includes(HASH));
+    await p.click("hold");
+    ok("reload after timeout: another click sends nothing", p.sent.length === 0);
+    p.setReceipt({ ...txReceipt, status: "0x0", logs: [] });
+    await p.click("lookbtn");
+    ok("reload: reverted transaction unblocks hold without sending", p.queries.includes(HASH) && !p.els.hold.disabled && !p.sent.length && /not held|failed/i.test(p.text("holdres")));
+    ok("reload after revert: pending state cleared", !page({ sessionStorage }).els.hold.disabled);
+  }
+  // Browsers can disable storage. Keep the current page guarded and show the hash.
+  {
+    const blocked = () => { throw new Error("Storage unavailable"); };
+    const p = page({ sessionStorage: { getItem: blocked, setItem: blocked, removeItem: blocked } });
+    await p.click("hold");
+    ok("storage unavailable: show the hash and keep hold off", p.els.hold.disabled &&
+      p.text("holdres").includes(HASH) && /copy the transaction hash/i.test(p.text("holdres")));
+    p.setReceipt(heldReceipt(43));
+    await p.click("lookbtn");
+    ok("storage unavailable: Check again still recovers the hold", p.els.lookid.value === "43" && !p.els.hold.disabled && p.sent.length === 1);
+  }
+  // 6. The first paragraph says only what the claim list says.
   {
     const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
     ok("page no longer says the reviewer 'has checked the work'", !/has checked the work/.test(html));
