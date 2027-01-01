@@ -304,6 +304,16 @@ function page(opts) {
     ok("mined cancellation: release Hold and say why", !q.els.hold.disabled && !q.sent.length &&
       /cancel/i.test(q.text("holdres") + q.text("lookres")));
   }
+  // A zero-value self-call can produce logs. Do not confirm a cancellation on that evidence.
+  for (const [name, log] of [
+    ["Held", heldLog(52)],
+    ["unrelated", { address: ACCOUNT, topics: [HASH], data: "0x", removed: false }]
+  ]) {
+    const p = await replacement(cancellation, { ...cancelled, logs: [log] });
+    ok("replacement: " + name + " log keeps Hold locked without claiming cancellation",
+      p.els.hold.disabled && !p.els.lookid?.value && !p.sent.length &&
+      /Still unknown/i.test(p.text("lookres")) && !/cancellation confirmed/i.test(p.text("holdres")));
+  }
   for (const [name, tx, receipt, seen] of [
     ["unknown original nonce", cancellation, cancelled, false],
     ["different nonce", { ...cancellation, nonce: "0x8" }, cancelled],
