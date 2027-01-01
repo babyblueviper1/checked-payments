@@ -221,7 +221,7 @@ async function lookup() {
   } catch (e) { say($("lookres"), "Payment status unknown", "X Layer didn't answer. Press Check again; don't pay again while the status is unknown.", "soft"); }
 }
 async function refund() {
-  const id = $("lookid").value.trim(), res = $("lookres");
+  const id = $("lookid").value.trim(), res = $("refundres");
   try {
     await connect();
     const no = await dryRun(account, refundData(id));
