@@ -140,7 +140,35 @@ async function checkReview(out) {
   return { decision: r.decision, id, verdict, pk, payment: p, agree: pay.agree, lines, releasable: r.decision === "approve" && lines.every(l => l[1]) };
 }
 
-if (typeof module !== "undefined") { module.exports = { SEL, HELD, ERRORS, holdData, refundData, releaseData, readOrder, dupKeys, canon, checkReview, paymentBoth, mldsaValid, dryRun, ask, rpcAt, sha256, RPCS, REVIEWER_KEY }; return; }
+// Sending. The transaction names X Layer, so a wallet on another network refuses it, and the wallet's network is
+// read again just before, for wallets that ignore the field. Nothing is sent if it isn't X Layer.
+async function sendTx(eth, from, data, value) {
+  const now = await eth.request({ method: "eth_chainId" });
+  let id = null; try { id = BigInt(now); } catch (e) { }
+  if (id !== BigInt(CHAIN_HEX)) throw new Error("Your wallet is on another network (" + now + "), not X Layer. Nothing was sent. Switch back to X Layer and try again.");
+  const tx = { from, to: C.CONTRACT, data, chainId: CHAIN_HEX }; if (value) tx.value = "0x" + value.toString(16);
+  return eth.request({ method: "eth_sendTransaction", params: [tx] });
+}
+// One payment at a time. Taken at the click, given back when the result is known. If a transaction was sent and
+// X Layer hasn't answered, it stays taken until that transaction's receipt is found.
+function holdGuard() {
+  let state = "ready", pending = null;
+  return {
+    get state() { return state; }, get pending() { return pending; },
+    take() { if (state !== "ready") return false; state = "busy"; return true; },
+    sent(hash) { pending = hash; },
+    done() { state = "ready"; pending = null; },
+    unknown() { state = "unknown"; },
+    async recheck(getReceipt) {
+      if (state !== "unknown") return null;
+      const r = await getReceipt(pending);
+      if (r) { state = "ready"; pending = null; }
+      return r;
+    }
+  };
+}
+
+if (typeof module !== "undefined") { module.exports = { sendTx, holdGuard, SEL, HELD, ERRORS, holdData, refundData, releaseData, readOrder, dupKeys, canon, checkReview, paymentBoth, mldsaValid, dryRun, ask, rpcAt, sha256, RPCS, REVIEWER_KEY }; return; }
 
 // ---------- The page ----------
 const $ = id => document.getElementById(id);
@@ -163,10 +191,7 @@ async function connect() {
   }
   $("acct").textContent = account; return account;
 }
-async function send(data, value) {
-  const tx = { from: account, to: C.CONTRACT, data }; if (value) tx.value = "0x" + value.toString(16);
-  return window.ethereum.request({ method: "eth_sendTransaction", params: [tx] });
-}
+const send = (data, value) => sendTx(window.ethereum, account, data, value);
 async function receipt(hash, ms) {
   const end = Date.now() + ms;
   while (Date.now() < end) {
@@ -184,8 +209,25 @@ function showPayment(el, p, now, r) {
   rows(el, list);
 }
 
+const guard = holdGuard();
+const syncHold = () => { $("hold").disabled = guard.state !== "ready"; };
+function heldResult(res, r, hash, expires) {
+  if (r.status !== "0x1") { say(res, "Not held", "The transaction failed. Nothing was held. " + hash, "stop"); return null; }
+  const log = r.logs.find(l => l.address.toLowerCase() === C.CONTRACT.toLowerCase() && l.topics[0] === HELD);
+  const id = BigInt(log.topics[1]);
+  say(res, "Held: payment " + id, "Send the reviewer the payment id and the order file, exactly as below. " +
+    (expires ? "Ask before " + when(expires - REVIEW_MARGIN) + "." : "Its last moment to ask for a review is shown in step 3."), "go");
+  $("lookid").value = id.toString(); return id;
+}
 async function hold() {
-  const res = $("holdres"), o = readOrder($("neworder").value);
+  const res = $("holdres");
+  if (!guard.take()) return;
+  syncHold();
+  try { await holdOnce(res); }
+  finally { if (guard.state === "busy") { if (guard.pending) guard.unknown(); else guard.done(); } syncHold(); }
+}
+async function holdOnce(res) {
+  const o = readOrder($("neworder").value);
   if (o.error) return say(res, "Not yet", o.error, "stop");
   try {
     await connect();
@@ -198,17 +240,26 @@ async function hold() {
     if (no) return say(res, no.name, no.why, "stop");
     say(res, "Confirm in your wallet", "You are about to hold " + okb(o.amount) + " for " + o.to + ", until " + when(expires) + ". Order sha256 " + purpose + ".", "soft");
     const hash = await send(data, o.amount);
+    guard.sent(hash);
     say(res, "Sent, waiting for X Layer…", hash, "soft");
     const r = await receipt(hash, 90000);
-    if (!r) return say(res, "Payment status unknown", "X Layer hasn't answered yet. Don't pay again: use Check again with transaction " + hash + ".", "soft");
-    if (r.status !== "0x1") return say(res, "Not held", "The transaction failed. Nothing was held. " + hash, "stop");
-    const log = r.logs.find(l => l.address.toLowerCase() === C.CONTRACT.toLowerCase() && l.topics[0] === HELD);
-    const id = BigInt(log.topics[1]);
-    say(res, "Held: payment " + id, "Send the reviewer the payment id and the order file, exactly as below. Ask before " + when(expires - REVIEW_MARGIN) + ".", "go");
-    $("lookid").value = id.toString(); lookup();
-  } catch (e) { say(res, "Stopped", e.message || String(e), "stop"); }
+    if (!r) { guard.unknown(); return say(res, "Payment status unknown", "X Layer hasn't answered yet. Don't pay again: press Check again in step 3. It looks up transaction " + hash + " first, and this button comes back once its result is known.", "soft"); }
+    guard.done();
+    if (heldResult(res, r, hash, expires) !== null) lookup();
+  } catch (e) {
+    if (guard.pending) { guard.unknown(); say(res, "Payment status unknown", "Something failed after transaction " + guard.pending + " was sent (" + (e.message || e) + "). Don't pay again: press Check again in step 3.", "soft"); }
+    else say(res, "Stopped", e.message || String(e), "stop");
+  }
 }
 async function lookup() {
+  if (guard.state === "unknown") {
+    const hash = guard.pending;
+    say($("lookres"), "Looking up the payment you sent…", hash, "soft");
+    let r = null; try { r = await guard.recheck(h => rpcAt(RPCS[0], "eth_getTransactionReceipt", [h])); } catch (e) { }
+    if (!r) return say($("lookres"), "Still unknown", "X Layer has no result yet for transaction " + hash + ". Don't pay again. Press Check again in a moment.", "soft");
+    syncHold();
+    if (heldResult($("holdres"), r, hash, null) === null) return say($("lookres"), "Not held", "That transaction failed, so nothing was held. You can hold again.", "soft");
+  }
   const el = $("look"), id = $("lookid").value.trim();
   if (!/^[0-9]+$/.test(id)) return say($("lookres"), "That isn't a payment id", "It is a whole number, shown when a payment is held.", "soft");
   say($("lookres"), "Asking X Layer…", "", "soft");
