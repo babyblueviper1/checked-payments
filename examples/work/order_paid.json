@@ -1,0 +1,11 @@
+{
+ "pay_to": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+ "amount_wei": "2000000000000000",
+ "buy": "Trial order, second delivered-work review on mainnet: a Python file with a function seconds(text) that turns text like \"1h30m\" into seconds.",
+ "criteria": [
+  "The file passes the check program named in work_check"
+ ],
+ "work_check": {
+  "python_sha256": "0x767ee2fec32d7520f499aeff9fedd32de591600660a49abeedc7929602212b2d"
+ }
+}

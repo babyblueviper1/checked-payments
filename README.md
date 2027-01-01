@@ -4,7 +4,7 @@ A payment that only moves after an independent reviewer has approved exactly tha
 
 Live on X Layer mainnet since 31 December 2026: `0x51e43c45c1EdC41eD90824b8c0C9104309Dfd138`. The source is published there as an [exact match on Sourcify](https://repo.sourcify.dev/196/0x51e43c45c1EdC41eD90824b8c0C9104309Dfd138).
 
-Prototype, not audited: use small amounts. The two payments so far, one paid and one refunded, are trials between our own wallets ([transactions](deployments/xlayer-mainnet.json)).
+Prototype, not audited: use small amounts. The four payments so far, two paid and two refunded, are trials between our own wallets ([transactions](deployments/xlayer-mainnet.json)).
 
 What it should do was written down and frozen in [`CLAIMS.md`](CLAIMS.md) before the contract went live. CryptoGeekPT then derived the [expected results for 130 cases](https://github.com/CryptoGeekPT/independent-runs/tree/cecc77d6a1cd1fd80f72a30a339f5f0c37850203/runs/2027-01-01-checked-payments-claims-v1-expected) from that list alone, before seeing any code.
 
@@ -51,7 +51,22 @@ One story: an agent buys something, and the money waits for an independent check
 - **Refuse** otherwise. A refusal is signed too, but over other bytes, so it can never release money.
 - It computes the digest itself and signs nothing if the contract asks for a different one.
 
-It does not yet check that what was bought was delivered or meets the criteria. The record says so.
+It does not check that what was bought was delivered or meets the criteria. The record says so.
+
+### When a program can judge the work
+
+If the order names a check program, `reviewer/review_work.py` runs it on the delivered file, in a sandbox without network, and approves only if it passes. The program's sha256 is in the order, so it is fixed before the money is held. Claims and limits: [`CLAIMS-WORK.md`](CLAIMS-WORK.md). Example with good and bad work: [`examples/work`](examples/work).
+
+It has run on mainnet twice, with the same order terms and check program, between our own wallets:
+
+| Delivered file | Check | Result |
+|---|---|---|
+| [`work_bad.py`](examples/work/work_bad.py), accepts the units in any order | failed | [held](https://web3.okx.com/explorer/x-layer/evm/tx/0x3ccb3ec96d91a78eb66a1a25bb45fe3aca7165dd08778471ce32c5bdd0b43326), refused ([record](examples/work/record_refused.json)), [refunded](https://web3.okx.com/explorer/x-layer/evm/tx/0x35329ee85192826ca36d7d4f22dcf591d286b3a2dafc1ae7c19016d32ba72874) |
+| [`work_good.py`](examples/work/work_good.py) | passed | [held](https://web3.okx.com/explorer/x-layer/evm/tx/0x44a042026d504480a21112b15809d239bc2003a0f64c1195353dbe79819852db), approved ([record](examples/work/record_paid.json)), [paid](https://web3.okx.com/explorer/x-layer/evm/tx/0x2c18eb095b86f980e53e62d702eed9d1c38a14bed5ee5f8d628c7fd973b9e95e) |
+
+```
+forge build && python3 test/work_test.py    # 19 checks on a local chain, Linux with bubblewrap
+```
 
 ## What a wallet should show
 
@@ -80,7 +95,7 @@ python3 test/simulate.py    # 15 checks with real signatures against X Layer mai
 
 ```
 pip install eth-abi eth-utils "eth-hash[pycryptodome]"
-python3 test/reviewer_test.py    # 21 checks of the reviewer on a local chain; two of them ask X Layer mainnet
+python3 test/reviewer_test.py    # 22 checks of the reviewer on a local chain; two of them ask X Layer mainnet
 ```
 
 `src/Driver.sol` is only used by the simulation and is never deployed.
