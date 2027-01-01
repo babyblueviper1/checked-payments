@@ -2,7 +2,11 @@
 
 A payment that only moves after an independent reviewer has approved exactly that payment, with a post-quantum signature that X Layer verifies on chain.
 
-Prototype. Not audited, not deployed yet.
+Live on X Layer mainnet since 31 December 2026: `0x51e43c45c1EdC41eD90824b8c0C9104309Dfd138`. The source is published there as an [exact match on Sourcify](https://repo.sourcify.dev/196/0x51e43c45c1EdC41eD90824b8c0C9104309Dfd138).
+
+Prototype, not audited: use small amounts. The two payments so far, one paid and one refunded, are trials between our own wallets ([transactions](deployments/xlayer-mainnet.json)).
+
+What it should do was written down and frozen in [`CLAIMS.md`](CLAIMS.md) before the contract went live. CryptoGeekPT then derived the [expected results for 130 cases](https://github.com/CryptoGeekPT/independent-runs/tree/cecc77d6a1cd1fd80f72a30a339f5f0c37850203/runs/2027-01-01-checked-payments-claims-v1-expected) from that list alone, before seeing any code.
 
 ## How it works
 
@@ -15,7 +19,8 @@ Prototype. Not audited, not deployed yet.
 
 | Part | Who | Ready by |
 |---|---|---|
-| Contract, reviewer, mainnet deployment | Federico | mainnet January 4 |
+| Contract, reviewer, mainnet deployment | Federico | done December 31 |
+| Expected results from the frozen claims, then the check of the deployed contract | CryptoGeekPT | expected results done January 1 |
 | Independent verification, coordination, presenting | Pavlo | with each commit |
 | Wallet page | Merlini | first version January 3 |
 | Demo video | Merlini, with Echo | draft January 4 |
@@ -35,7 +40,7 @@ One story: an agent buys something, and the money waits for an independent check
 4. **Pay.** `release` delivers the approval. X Layer checks the ML-DSA-65 signature, the recipient is paid, and the page links the transaction and the record.
 5. **The refusal, the part to remember.** Same order, but the held payment names another recipient. The reviewer refuses, the refusal can't release anything, and the payer gets the money back after the expiry.
 
-**For the page:** the functions are `hold`, `release`, `refund` and `payments(id)`; the events are `Held`, `Paid` and `Refunded`. `purpose` is the sha256 of the exact order file, so hash the bytes, not a re-formatted copy. The contract address and the reviewer's public key go here once it is deployed.
+**For the page:** the functions are `hold`, `release`, `refund` and `payments(id)`; the events are `Held`, `Paid` and `Refunded`. `purpose` is the sha256 of the exact order file, so hash the bytes, not a re-formatted copy. The contract address, the reviewer's public key and both trial payments are in [`deployments/xlayer-mainnet.json`](deployments/xlayer-mainnet.json).
 
 **For the video:** use only real mainnet transactions, and show the refusal as well as the payment.
 
