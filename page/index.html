@@ -58,6 +58,7 @@ ul.checks{columns:2 240px;padding-left:20px;margin:0 0 14px;color:var(--soft);fo
 <h3>Do it yourself</h3>
 <p>This sends real OKB on X Layer mainnet from your wallet. The contract has had no outside audit, so use a small amount. The recipient and the amount come from your order in step 1.</p>
 <div class="row"><div><label for="mins">Minutes until the deadline</label><input id="mins" type="number" min="5" max="10080" value="60"></div></div>
+<p class="note">Do not reload while the wallet is asking you to confirm. Keep this tab open until you see a transaction hash.</p>
 <button id="hold" class="main">Connect a wallet and hold the payment</button>
 <div class="card" id="holdres" aria-live="polite"><span class="soft">Nothing sent yet. Before your wallet asks you, the page tries the payment as a read-only call and stops if the contract would refuse it.</span></div>
 
@@ -70,6 +71,13 @@ ul.checks{columns:2 240px;padding-left:20px;margin:0 0 14px;color:var(--soft);fo
 <p>Otherwise it signs a refusal. It does not check that what was bought was delivered. Its record says so.</p>
 <h3>Do it yourself</h3>
 <p>Send the reviewer the payment id and the order file from step 1, before "last moment to ask for a review". The review itself happens outside this page.</p>
+<div id="recovery" class="card" hidden>
+<b>Find your pending payment</b>
+<p id="recoveryHint"></p>
+<label for="txhash">X Layer transaction hash</label>
+<input id="txhash" spellcheck="false" autocomplete="off" placeholder="0x…" aria-describedby="recovery-help">
+<p class="note" id="recovery-help">Closing this tab does not cancel a transaction. Only close it and start over once your wallet confirms that nothing is pending and no payment was held.</p>
+</div>
 <label for="lookid">Payment id</label><input id="lookid" inputmode="numeric" value="2">
 <button id="lookbtn">Check again</button>
 <div class="card" aria-live="polite"><dl id="look"><dt>Status</dt><dd>Not looked up yet.</dd></dl></div>
