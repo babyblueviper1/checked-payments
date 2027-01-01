@@ -26,3 +26,7 @@ python3 -I -B -S verification/17cb1b7/verify_rpc.py
 The command checks the [manifest](17cb1b7/SHA256SUMS), reconciles local balances and events, and compares the recorded RPC results with both local runs. The RPC responses are unsigned observations. The manifest's SHA-256 is `1355e5d88cfbc0988598a3c64671ecede8f1aae04a18f49b9e92bebd3b1d5779`.
 
 For a fresh run, start in `verification/17cb1b7/` and follow the [reproduction instructions](17cb1b7/REPORT.md#reproduction). Only the separate external capture step sends the compiled runtimes and synthetic data to the RPC provider. Keep the original records intact and put any new observations in a separate directory.
+
+## Note from January 1, 2027
+
+The records are published unchanged, so their checksums still hold. Two phrases in the [report](17cb1b7/REPORT.md) need their date: "Private team record" was its status on December 30, 2026, before this repository was public, and "Keep it private" is about the `fresh.*` folder a rerun creates on your own machine.

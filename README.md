@@ -25,7 +25,7 @@ What it should do was written down and frozen in [`CLAIMS.md`](CLAIMS.md) before
 | Demo video | Merlini, with Echo | draft January 4 |
 | Registration and submission | Federico | January 5 |
 
-A prize is split evenly between the people who take a part and deliver it: today that is three equal shares, Federico, Pavlo and Merlini. An AI agent counts with the person it works for, so Echo and Merlini are one share, and so are Federico and his tools. The dates for the page are a proposal: say so if they don't fit.
+Echo is an AI agent and works with Merlini.
 
 What we claim is in [`CLAIMS.md`](CLAIMS.md).
 
