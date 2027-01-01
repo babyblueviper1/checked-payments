@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checked Payments</title>
+<style>
+:root{--ink:#16201d;--soft:#5b6863;--paper:#f4f6f2;--card:#fff;--line:#d5dcd6;--go:#0b6b4f;--stop:#a3341f}
+@media(prefers-color-scheme:dark){:root{--ink:#e8eee9;--soft:#9aa8a2;--paper:#101513;--card:#182019;--line:#2d3832;--go:#5fd0a6;--stop:#f08a72}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:56px 16px 72px}
+h1{font-size:clamp(32px,7vw,54px);line-height:1.06;letter-spacing:-.02em;margin:0 0 16px;text-wrap:balance}
+h2{font-size:22px;margin:52px 0 8px}p{margin:0 0 14px;max-width:62ch}.soft{color:var(--soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px;margin-top:14px}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0}dt{color:var(--soft)}dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.mono{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace}
+button{font:inherit;text-align:left;width:100%;min-height:48px;padding:12px 16px;margin-top:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit;cursor:pointer}
+button:hover{border-color:var(--ink)}button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--go);outline-offset:2px}button[disabled]{opacity:.55;cursor:wait}
+label{display:block;margin-top:14px;color:var(--soft)}input,textarea{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:inherit}textarea{min-height:190px;resize:vertical}
+#result,#result2{min-height:92px}#result b,#result2 b{display:block;font-size:26px;line-height:1.2}.go{color:var(--go)}.stop{color:var(--stop)}
+a{color:inherit}ol.flow{padding-left:22px;max-width:62ch}ol.flow li{margin:0 0 8px}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 200px}button.main{background:var(--ink);color:var(--paper);border-color:var(--ink)}.note{font-size:15px}.card>b{display:block;font-size:22px;line-height:1.25;margin-bottom:4px}.card>span{overflow-wrap:anywhere}
+</style></head><body><main>
+<h1>Pay when the work checks out.</h1>
+<p>The buyer's money waits in a contract on X Layer. It moves when a reviewer named in advance has checked the work and signed with a post-quantum key. If that doesn't happen by the deadline, the buyer can take it back.</p>
+
+<h2>How it works</h2>
+<ol class="flow">
+<li><b>Order.</b> What is bought, for how much, to whom, and how the reviewer can tell it is done. Its sha256 is fixed before paying.</li>
+<li><b>Hold.</b> The buyer sends the OKB to the contract with that sha256, the reviewer's key and a deadline.</li>
+<li><b>Review.</b> The reviewer reads the payment from the chain, compares it with the order and signs an approval or a refusal with ML-DSA-65.</li>
+<li><b>Pay.</b> Anyone can deliver the approval. X Layer checks the signature itself, and the money can only go to the seller the buyer named.</li>
+<li><b>Or refuse.</b> A refusal is signed over other bytes, so it can never release anything. After the deadline the buyer takes the money back.</li>
+</ol>
+
+<h2>A payment that went through</h2>
+<div class="card" aria-live="polite"><dl id="pay"><dt>Status</dt><dd>Reading X Layer…</dd></dl></div>
+
+<h2>Now try to take the money</h2>
+<p>No wallet needed. Each button sends a real approval, changed or not, to X Layer's own signature check and shows you the answer. Nothing is paid.</p>
+<button data-t="real">Use the approval exactly as the reviewer signed it</button>
+<button data-t="to">Send the money to a different address</button>
+<button data-t="amount">Ask for ten times the amount</button>
+<button data-t="other">Use the same approval on another payment</button>
+<button data-t="sig">Change one byte of the signature</button>
+<div class="card" id="result" aria-live="polite"><span class="soft">Press a button.</span></div>
+<label for="addr">The different address</label><input id="addr" value="0x000000000000000000000000000000000000dEaD" spellcheck="false" autocomplete="off">
+
+<h2>Or change what was agreed</h2>
+<p>This is the order the buyer fixed before paying. Edit one letter and check it.</p>
+<label for="order">The order</label><textarea id="order" spellcheck="false"></textarea>
+<button id="chk">Check my version with X Layer</button>
+<div class="card" id="result2" aria-live="polite"><span class="soft">Not checked yet.</span></div>
+
+<h2>A payment nobody approved</h2>
+<div class="card" aria-live="polite"><dl id="ref"><dt>Status</dt><dd>Reading X Layer…</dd></dl></div>
+
+<p class="soft note">These checks ask rpc.xlayer.tech. Everything below asks two X Layer endpoints and says whether they agree.</p>
+
+<h2>Make a payment that waits for a check</h2>
+<p>This sends real OKB on X Layer mainnet from your wallet. The contract has had no outside audit, so use a small amount. The recipient and the amount come from the order, so what you pay is what the reviewer will compare.</p>
+<label for="neworder">The order, exactly the bytes that get hashed</label><textarea id="neworder" spellcheck="false"></textarea>
+<p class="soft mono note" id="orderhash"></p>
+<div class="row"><div><label for="mins">Minutes until the deadline</label><input id="mins" type="number" min="5" max="10080" value="60"></div></div>
+<button id="dl">Download the order file, for the reviewer</button>
+<button id="hold" class="main">Connect a wallet and hold the payment</button>
+<div class="card" id="holdres" aria-live="polite"><span class="soft">Nothing sent yet. Before your wallet asks you, the page tries the payment as a read-only call and stops if the contract would refuse it.</span></div>
+
+<h2>Look up a payment</h2>
+<p>After a timeout, look here before doing anything else. A new hold is a new payment.</p>
+<label for="lookid">Payment id</label><input id="lookid" inputmode="numeric" value="2">
+<button id="lookbtn">Check again</button>
+<div class="card" aria-live="polite"><dl id="look"><dt>Status</dt><dd>Not looked up yet.</dd></dl></div>
+<button id="refund" hidden>Take the money back (buyer only)</button>
+<div class="card" id="lookres" aria-live="polite"></div>
+
+<h2>Deliver the reviewer's answer</h2>
+<p>Paste what the reviewer sent back. The page checks it against the payment on chain, and asks X Layer's own signature check, before it offers to send anything.</p>
+<label for="revout">The reviewer's output (JSON)</label><textarea id="revout" spellcheck="false" placeholder='{"record": {...}, "verdict": "0x...", "public_key": "0x...", "approval_signature": "0x..."}'></textarea>
+<button id="revbtn">Check this answer</button>
+<div class="card"><dl id="revlines"><dt>Checks</dt><dd>Not checked yet.</dd></dl></div>
+<button id="deliver" class="main" hidden>Connect a wallet and deliver the approval</button>
+<div class="card" id="revres" aria-live="polite"></div>
+
+<h2>What we claim</h2>
+<p>Everything the contract and the reviewer promise, and what they don't, is in <a href="../CLAIMS.md">CLAIMS.md</a>. It was frozen before the contract went live.</p>
+<div class="card" id="claimsres" aria-live="polite"><span class="soft">Checking the file…</span></div>
+
+<h2>What this is, today</h2>
+<p>The contract is live on X Layer mainnet and holds OKB. Both payments above are trials between the team's own wallets. It has had no outside audit, so use small amounts.</p>
+<dl class="card mono"><dt>Contract</dt><dd id="c"></dd><dt>Paid in</dt><dd id="tx2"></dd><dt>Refunded in</dt><dd id="tx1"></dd><dt>Signature check</dt><dd id="pc"></dd><dt>Endpoints</dt><dd id="rpcs"></dd><dt>Your wallet</dt><dd id="acct">not connected</dd></dl>
+</main>
+<script src="../demo/checked.js"></script><script src="wallet.js"></script></body></html>
