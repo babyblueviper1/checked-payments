@@ -20,7 +20,6 @@ What it should do was written down and frozen in [`CLAIMS.md`](CLAIMS.md) before
 | Part | Who | Ready by |
 |---|---|---|
 | Contract, reviewer, mainnet deployment | Federico | done December 31 |
-| Expected results from the frozen claims, then the check of the deployed contract | CryptoGeekPT | expected results done January 1 |
 | Independent verification, coordination, presenting | Pavlo | with each commit |
 | Wallet page | Merlini | first version January 3 |
 | Demo video | Merlini, with Echo | draft January 4 |
