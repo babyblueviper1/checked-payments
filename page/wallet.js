@@ -1,11 +1,12 @@
 // The wallet page: make a payment that waits for a check, look one up, deliver an approval, take a refund.
-// Builds on demo/checked.js (hashing, digest). No libraries. Every read is asked of two X Layer endpoints.
+// Builds on demo/checked.js (hashing, digest). No libraries. Payment state is read from two X Layer endpoints.
 // Nothing is sent without the wallet asking the user, and every transaction is first tried as a read-only eth_call.
 (function () {
 "use strict";
 const C = typeof module !== "undefined" ? require("../demo/checked.js") : { keccak256, hex, bytes, word, digest, CONTRACT };
 const RPCS = ["https://rpc.xlayer.tech", "https://xlayerrpc.okx.com"];
 const CHAIN_HEX = "0xc4";
+const HOLD_KEY = "checked-payments:pending-hold:" + CHAIN_HEX + ":" + C.CONTRACT.toLowerCase();
 const ML_DSA_65 = "0x786c617965720000000000000000000000000100";
 const REVIEWER_KEY = "0x9b91ca994e76eb16a53c755219e1d69219209e5a8cd22b25df671628d395fbcf"; // sha256 of the team reviewer's ML-DSA-65 key
 const FROZEN_CLAIMS = "ee2d46dd979399a08e16d6723e9d2260f8258c7329c4a1fcaa22327ddc34ff7b";
@@ -18,6 +19,7 @@ const sel = sig => C.hex(C.keccak256(enc(sig))).slice(0, 10);
 const addrWord = a => a.toLowerCase().replace(/^0x/, "").padStart(64, "0");
 const b32 = h => { const s = h.replace(/^0x/, "").toLowerCase(); if (!/^[0-9a-f]{64}$/.test(s)) throw new Error("not a 32-byte value"); return s; };
 const isAddr = a => /^0x[0-9a-fA-F]{40}$/.test(a);
+const isBytes32 = hash => typeof hash === "string" && /^0x[0-9a-fA-F]{64}$/.test(hash);
 async function sha256(u8) { return C.hex(new Uint8Array(await crypto.subtle.digest("SHA-256", u8))); }
 
 const SEL = {
@@ -142,29 +144,24 @@ async function checkReview(out) {
 
 // Sending. The transaction names X Layer, so a wallet on another network refuses it, and the wallet's network is
 // read again just before, for wallets that ignore the field. Nothing is sent if it isn't X Layer.
-async function sendTx(eth, from, data, value) {
+async function sendTx(eth, from, data, value, beforeSend) {
   const now = await eth.request({ method: "eth_chainId" });
   let id = null; try { id = BigInt(now); } catch (e) { }
   if (id !== BigInt(CHAIN_HEX)) throw new Error("Your wallet is on another network (" + now + "), not X Layer. Nothing was sent. Switch back to X Layer and try again.");
   const tx = { from, to: C.CONTRACT, data, chainId: CHAIN_HEX }; if (value) tx.value = "0x" + value.toString(16);
+  beforeSend?.();
   return eth.request({ method: "eth_sendTransaction", params: [tx] });
 }
 // One payment at a time. Taken at the click, given back when the result is known. If a transaction was sent and
 // X Layer hasn't answered, it stays taken until that transaction's receipt is found.
-function holdGuard() {
-  let state = "ready", pending = null;
+function holdGuard(pending = null) {
+  let state = pending ? "unknown" : "ready";
   return {
     get state() { return state; }, get pending() { return pending; },
     take() { if (state !== "ready") return false; state = "busy"; return true; },
-    sent(hash) { pending = hash; },
+    track(p) { pending = p; },
     done() { state = "ready"; pending = null; },
-    unknown() { state = "unknown"; },
-    async recheck(getReceipt) {
-      if (state !== "unknown") return null;
-      const r = await getReceipt(pending);
-      if (r) { state = "ready"; pending = null; }
-      return r;
-    }
+    unknown() { state = "unknown"; }
   };
 }
 
@@ -192,10 +189,11 @@ async function connect() {
   $("acct").textContent = account; return account;
 }
 const send = (data, value) => sendTx(window.ethereum, account, data, value);
-async function receipt(hash, ms) {
+const readReceipt = hash => rpcAt(RPCS[0], "eth_getTransactionReceipt", [hash]);
+async function receipt(hash, ms, read = readReceipt) {
   const end = Date.now() + ms;
   while (Date.now() < end) {
-    try { const r = await rpcAt(RPCS[0], "eth_getTransactionReceipt", [hash]); if (r) return r; } catch (e) { }
+    try { const r = await read(hash); if (r) return r; } catch (e) { }
     await new Promise(r => setTimeout(r, 2000));
   }
   return null;
@@ -209,16 +207,134 @@ function showPayment(el, p, now, r) {
   rows(el, list);
 }
 
-const guard = holdGuard();
-const syncHold = () => { $("hold").disabled = guard.state !== "ready"; };
-function heldResult(res, r, hash, expires) {
-  if (r.status !== "0x1") { say(res, "Not held", "The transaction failed. Nothing was held. " + hash, "stop"); return null; }
-  const log = r.logs.find(l => l.address.toLowerCase() === C.CONTRACT.toLowerCase() && l.topics[0] === HELD);
-  const id = BigInt(log.topics[1]);
-  say(res, "Held: payment " + id, "Send the reviewer the payment id and the order file, exactly as below. " +
-    (expires ? "Ask before " + when(expires - REVIEW_MARGIN) + "." : "Its last moment to ask for a review is shown in step 3."), "go");
-  $("lookid").value = id.toString(); return id;
+// Keep a fingerprint of the requested hold, never the order or any signing material.
+// Sender and nonce identify a replacement only for a direct transaction we actually saw.
+const fingerprint = text => C.hex(C.keccak256(enc(text.toLowerCase())));
+const intent = (payer, amount, data) => fingerprint([payer, BigInt(amount), data].join("/"));
+const nonceTag = tx => fingerprint(tx.from + "/" + BigInt(tx.nonce));
+const direct = to => isAddr(to) && to.toLowerCase() === C.CONTRACT.toLowerCase();
+
+function storedHold() {
+  try {
+    const raw = window.sessionStorage.getItem(HOLD_KEY);
+    if (isBytes32(raw)) return { hash: raw.toLowerCase() }; // Earlier tabs saved only the hash.
+    const p = JSON.parse(raw);
+    if (isBytes32(p?.intent) && (!p.hash || isBytes32(p.hash))) return p;
+  } catch (e) { /* The tab may have no storage. */ }
+  return null;
 }
+function rememberHold(p) {
+  try {
+    if (p) window.sessionStorage.setItem(HOLD_KEY, JSON.stringify(p));
+    else window.sessionStorage.removeItem(HOLD_KEY);
+  } catch (e) { /* Keep guarding this page even if the browser blocks storage. */ }
+}
+const guard = holdGuard(storedHold());
+function syncHold() {
+  $("hold").disabled = guard.state !== "ready";
+  $("recovery").hidden = guard.state !== "unknown";
+  $("lookid").disabled = guard.state !== "ready";
+  $("lookbtn").disabled = guard.state === "busy";
+  if (guard.pending) {
+    $("lookid").value = "";
+    $("look").replaceChildren();
+    $("refund").hidden = true;
+  }
+}
+function warnReload(event) { event.preventDefault(); event.returnValue = true; }
+const copyHint = hash => storedHold()?.hash === hash ? "" : " Copy the transaction hash before reloading this tab.";
+function unknownHold(p) {
+  guard.unknown();
+  syncHold();
+  $("recoveryHint").textContent = p.hash
+    ? "Use Check again for the saved hash. If you sped up or cancelled, paste the replacement transaction hash from your X Layer wallet first."
+    : "Open your wallet activity on X Layer. If you sent this payment, paste its transaction hash below and choose Check again.";
+  const detail = p.hash ? "Check the original transaction " + p.hash + "." + copyHint(p.hash)
+    : "The wallet did not return a hash to this tab. Check your wallet activity on X Layer.";
+  say($("holdres"), "Payment status unknown", detail + " Use Check again in step 3. Do not pay again.", "soft");
+  say($("lookres"), "Payment status unknown", detail, "soft");
+}
+
+// A wallet may call through another contract. Identify the hold by its emitter and
+// all six requested fields, not the outer destination or the first log in a batch.
+function heldId(log, hash, p) {
+  const t = log?.topics;
+  if (!direct(log?.address) || log.removed === true || (log.transactionHash && log.transactionHash.toLowerCase() !== hash) ||
+      !Array.isArray(t) || t.length !== 4 || t[0] !== HELD || !t.every(isBytes32) ||
+      !/^0x0{24}/i.test(t[2]) || !/^0x0{24}/i.test(t[3]) || !/^0x[0-9a-f]{256}$/i.test(log.data)) return null;
+  const [amount, purpose, key, expires] = log.data.slice(2).match(/.{64}/g);
+  const call = holdData("0x" + t[3].slice(-40), purpose, key, BigInt("0x" + expires));
+  if (p.intent && intent("0x" + t[2].slice(-40), "0x" + amount, call) !== p.intent) return null;
+  return BigInt(t[1]) || null;
+}
+function holdResult(r, hash, p) {
+  if (!isBytes32(r?.transactionHash) || r.transactionHash.toLowerCase() !== hash || !isAddr(r.to) ||
+      !Array.isArray(r.logs)) return null;
+  if (r.status === "0x0") {
+    return p.hash === hash && direct(r.to) && !r.logs.length ? { id: null, hash } : null;
+  }
+  if (r.status !== "0x1" || (!p.intent && !direct(r.to))) return null;
+  const ids = r.logs.map(l => heldId(l, hash, p)).filter(id => id !== null);
+  return ids.length === 1 ? { id: ids[0], hash } : null;
+}
+
+async function transaction(hash) {
+  const tx = await rpcAt(RPCS[0], "eth_getTransactionByHash", [hash]);
+  if (tx?.hash?.toLowerCase() !== hash || !isAddr(tx.from) || !isAddr(tx.to) ||
+      !/^0x[0-9a-f]+$/i.test(tx.nonce) || !/^0x[0-9a-f]+$/i.test(tx.value) ||
+      (tx.chainId != null && BigInt(tx.chainId) !== BigInt(CHAIN_HEX))) return null;
+  return tx;
+}
+const matchesCall = (tx, p) => direct(tx.to) && intent(tx.from, tx.value, tx.input) === p.intent;
+async function rememberNonce(p, retry = false) {
+  if (!p.hash || !p.intent || p.nonceTag || guard.pending !== p) return;
+  try {
+    const tx = await transaction(p.hash);
+    if (guard.pending === p && tx && matchesCall(tx, p)) {
+      p.nonceTag = nonceTag(tx);
+      rememberHold(p);
+    }
+  } catch (e) { /* A node may never see the original. Never guess its nonce. */ }
+  // The wallet can return before the node knows the transaction. Retry once on this page.
+  if (retry && !p.nonceTag) setTimeout(() => rememberNonce(p), 2000);
+}
+async function recheckHold(p, supplied) {
+  if (p.hash) {
+    const original = await readReceipt(p.hash);
+    if (original) return holdResult(original, p.hash, p);
+    await rememberNonce(p);
+  }
+  if (!isBytes32(supplied) || supplied === p.hash) return null;
+  const r = await readReceipt(supplied);
+  // No original hash survived the prompt. A revert alone cannot identify this request.
+  if (!p.hash) return holdResult(r, supplied, p);
+  if (!p.nonceTag || r?.transactionHash?.toLowerCase() !== supplied) return null;
+  const tx = await transaction(supplied);
+  if (!tx || nonceTag(tx) !== p.nonceTag || r.from?.toLowerCase() !== tx.from.toLowerCase() ||
+      r.to?.toLowerCase() !== tx.to.toLowerCase()) return null;
+  if (r.status === "0x1" && tx.from.toLowerCase() === tx.to.toLowerCase() &&
+      tx.input === "0x" && BigInt(tx.value) === 0n && Array.isArray(r.logs) && !r.logs.length) {
+    return { id: null, hash: supplied, cancelled: true };
+  }
+  if (!matchesCall(tx, p)) return null;
+  return holdResult(r, supplied, { ...p, hash: supplied });
+}
+function finishHold(res, { id, hash, cancelled }, expires) {
+  if (id === null) {
+    say(res, cancelled ? "Cancelled" : "Not held", (cancelled ? "Wallet cancellation confirmed. " : "The transaction failed. ") + hash, "stop");
+  } else {
+    say(res, "Held: payment " + id,
+      "Send the reviewer the payment id and the original order file. " +
+      (expires ? "Ask before " + when(expires - REVIEW_MARGIN) + "." : "Its last moment to ask for a review is shown in step 3."), "go");
+    $("lookid").value = id.toString();
+  }
+  $("txhash").value = "";
+  rememberHold(null);
+  guard.done();
+  syncHold();
+  return id;
+}
+
 async function hold() {
   const res = $("holdres");
   if (!guard.take()) return;
@@ -227,44 +343,69 @@ async function hold() {
   finally { if (guard.state === "busy") { if (guard.pending) guard.unknown(); else guard.done(); } syncHold(); }
 }
 async function holdOnce(res) {
-  const o = readOrder($("neworder").value);
+  const order = $("neworder").value, o = readOrder(order);
   if (o.error) return say(res, "Not yet", o.error, "stop");
   try {
-    await connect();
-    if (account.toLowerCase() === o.to.toLowerCase()) return say(res, "Not yet", "The payer can't be the recipient. The reviewer refuses that.", "stop");
+    const payer = await connect();
+    if (payer.toLowerCase() === o.to.toLowerCase()) return say(res, "Not yet", "The payer can't be the recipient. The reviewer refuses that.", "stop");
     const mins = BigInt(Math.max(5, Math.min(10080, parseInt($("mins").value, 10) || 60)));
     const expires = (await chainNow()) + mins * 60n;
-    const purpose = await sha256(enc($("neworder").value));
+    const purpose = await sha256(enc(order));
     const data = holdData(o.to, purpose, REVIEWER_KEY, expires);
-    const no = await dryRun(account, data, o.amount);
+    const no = await dryRun(payer, data, o.amount);
     if (no) return say(res, no.name, no.why, "stop");
-    say(res, "Confirm in your wallet", "You are about to hold " + okb(o.amount) + " for " + o.to + ", until " + when(expires) + ". Order sha256 " + purpose + ".", "soft");
-    const hash = await send(data, o.amount);
-    guard.sent(hash);
-    say(res, "Sent, waiting for X Layer…", hash, "soft");
-    const r = await receipt(hash, 90000);
-    if (!r) { guard.unknown(); return say(res, "Payment status unknown", "X Layer hasn't answered yet. Don't pay again: press Check again in step 3. It looks up transaction " + hash + " first, and this button comes back once its result is known.", "soft"); }
-    guard.done();
-    if (heldResult(res, r, hash, expires) !== null) lookup();
+    const p = { intent: intent(payer, o.amount, data) };
+    say(res, "Confirm in your wallet", "Keep this tab open. You are about to hold " + okb(o.amount) + " for " + o.to + ", until " + when(expires) + ". Order sha256 " + purpose + ".", "soft");
+    const hash = await sendTx(window.ethereum, payer, data, o.amount, () => {
+      // After the network check but before opening the wallet, even if it never answers.
+      guard.track(p);
+      rememberHold(p);
+      window.addEventListener("beforeunload", warnReload);
+    });
+    window.removeEventListener("beforeunload", warnReload);
+    if (!isBytes32(hash)) return unknownHold(p);
+    p.hash = hash.toLowerCase();
+    rememberHold(p);
+    void rememberNonce(p, true);
+    say(res, "Sent, waiting for X Layer…", p.hash + copyHint(p.hash), "soft");
+    const r = await receipt(p.hash, 90000, async h => holdResult(await readReceipt(h), h, p));
+    if (!r) return unknownHold(p);
+    if (finishHold(res, r, expires) !== null) lookup();
   } catch (e) {
-    if (guard.pending) { guard.unknown(); say(res, "Payment status unknown", "Something failed after transaction " + guard.pending + " was sent (" + (e.message || e) + "). Don't pay again: press Check again in step 3.", "soft"); }
-    else say(res, "Stopped", e.message || String(e), "stop");
+    window.removeEventListener("beforeunload", warnReload);
+    if (guard.pending) {
+      // Only an explicit rejection before a hash came back rules out submission.
+      if (e?.code !== 4001 || guard.pending.hash) return unknownHold(guard.pending);
+      rememberHold(null);
+      guard.done();
+    }
+    say(res, "Stopped", e?.message || String(e), "stop");
   }
 }
 async function lookup() {
+  if (guard.state === "busy") return;
   if (guard.state === "unknown") {
-    const hash = guard.pending;
-    say($("lookres"), "Looking up the payment you sent…", hash, "soft");
-    let r = null; try { r = await guard.recheck(h => rpcAt(RPCS[0], "eth_getTransactionReceipt", [h])); } catch (e) { }
-    if (!r) return say($("lookres"), "Still unknown", "X Layer has no result yet for transaction " + hash + ". Don't pay again. Press Check again in a moment.", "soft");
-    syncHold();
-    if (heldResult($("holdres"), r, hash, null) === null) return say($("lookres"), "Not held", "That transaction failed, so nothing was held. You can hold again.", "soft");
+    const p = guard.pending, supplied = $("txhash").value.trim().toLowerCase();
+    say($("lookres"), "Checking X Layer…", p.hash || supplied, "soft");
+    let r = null;
+    try { r = await recheckHold(p, supplied); } catch (e) { }
+    if (guard.state !== "unknown" || guard.pending !== p) return;
+    if (!r) {
+      const why = supplied && !isBytes32(supplied) ? "Enter a transaction hash starting with 0x followed by 64 hex digits."
+        : supplied && p.hash && supplied !== p.hash && !p.nonceTag ? "Could not confirm the original sender and nonce for this replacement."
+        : "No confirmed match. Check your wallet activity on X Layer.";
+      return say($("lookres"), "Still unknown", why + " Do not send another payment.", "soft");
+    }
+    if (finishHold($("holdres"), r, null) === null) {
+      return say($("lookres"), r.cancelled ? "Cancelled" : "Not held", "You can start a new hold. " + r.hash, "soft");
+    }
   }
   const el = $("look"), id = $("lookid").value.trim();
   if (!/^[0-9]+$/.test(id)) return say($("lookres"), "That isn't a payment id", "It is a whole number, shown when a payment is held.", "soft");
   say($("lookres"), "Asking X Layer…", "", "soft");
   try {
     const [r, now] = await Promise.all([paymentBoth(id), chainNow()]);
+    if (guard.state !== "ready" || $("lookid").value.trim() !== id) return;
     showPayment(el, r.value, now, r);
     const p = r.value;
     $("refund").hidden = !(p.state === 1 && now > p.expires);
@@ -328,6 +469,8 @@ function download() {
 
 $("neworder").value = '{"amount_wei":"1000000000000000","buy":"What you are buying, in one line","criteria":["How the reviewer can tell it is done"],"pay_to":"the seller\'s address, 0x and 40 characters"}';
 $("neworder").addEventListener("input", orderHash); orderHash();
+if (guard.pending) unknownHold(guard.pending);
+else syncHold();
 $("hold").addEventListener("click", hold); $("dl").addEventListener("click", download);
 $("lookbtn").addEventListener("click", lookup); $("refund").addEventListener("click", refund);
 $("revbtn").addEventListener("click", review); $("deliver").addEventListener("click", deliver);
