@@ -123,14 +123,16 @@ function page(opts) {
     const first = p.click("hold");
     ok("hold button is off from the click", p.els.hold.disabled === true);
     p.click("hold");
-    for (let i = 0; i < 50; i++) await new Promise(r => setImmediate(r));
+    for (let i = 0; i < 5000 && !p.sent.length; i++) await new Promise(r => setImmediate(r));   // the first one goes out
+    for (let i = 0; i < 50; i++) await new Promise(r => setImmediate(r));   // time for a second
     ok("second click while the first waits: still one transaction", p.sent.length === 1);
   }
   {
     const p = page({ chainAtSend: "same", sendHangs: true });
     p.click("hold");
     p.els.hold.listeners.click();
-    for (let i = 0; i < 50; i++) await new Promise(r => setImmediate(r));
+    for (let i = 0; i < 5000 && !p.sent.length; i++) await new Promise(r => setImmediate(r));   // the first one goes out
+    for (let i = 0; i < 50; i++) await new Promise(r => setImmediate(r));   // time for a second
     ok("a second click forced through the disabled button: still one transaction", p.sent.length === 1);
   }
   {
