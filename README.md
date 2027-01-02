@@ -4,7 +4,7 @@ A payment that only moves after an independent reviewer has approved exactly tha
 
 Live on X Layer mainnet since 31 December 2026: `0x51e43c45c1EdC41eD90824b8c0C9104309Dfd138`. The source is published there as an [exact match on Sourcify](https://repo.sourcify.dev/196/0x51e43c45c1EdC41eD90824b8c0C9104309Dfd138).
 
-Prototype, not audited: use small amounts. The four payments so far, two paid and two refunded, are trials between our own wallets ([transactions](deployments/xlayer-mainnet.json)).
+Prototype, not audited: use small amounts. The five payments so far, three paid and two refunded, are trials between wallets of our own team ([transactions](deployments/xlayer-mainnet.json)). The fifth was held and paid out entirely from the page: [held](https://web3.okx.com/explorer/x-layer/evm/tx/0x6efa37809c16093ba04aebef287d96efed0b91caaef1d028c7cef1ef1ef8728e), [paid](https://web3.okx.com/explorer/x-layer/evm/tx/0xe859b5f06fdc64045c7f56683fcdbf1a83eb5affadb9e47a90ba3b31d84f1ccd).
 
 What it should do was written down and frozen in [`CLAIMS.md`](CLAIMS.md) before the contract went live. CryptoGeekPT then derived the [expected results for 130 cases](https://github.com/CryptoGeekPT/independent-runs/tree/cecc77d6a1cd1fd80f72a30a339f5f0c37850203/runs/2027-01-01-checked-payments-claims-v1-expected) from that list alone, before seeing any code.
 

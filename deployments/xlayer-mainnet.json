@@ -2,7 +2,7 @@
  "chain_id": 196,
  "contract": "0x51e43c45c1EdC41eD90824b8c0C9104309Dfd138",
  "code_matches_build": true,
- "note": "All four trial payments are between two wallets of ours. They show that the contract and the reviewer work, not that anybody uses them.",
+ "note": "All five payments are between wallets of our own team. They show that the contract, the reviewer and the page work, not that anybody else uses them.",
  "deploy": {
   "tx": "0x5758ffdc26508e86231b4d2b4b00b0ba8b4240b1345210165aca9ed7ac789d7b",
   "status": "ok",
@@ -140,6 +140,27 @@
     "gas": 233920,
     "events": 1
    }
+  }
+ },
+ "from_the_page": {
+  "payer": "Tiago Pinto (CryptoGeekPT), a team member, with their own wallet and money. The seller address is invinoveritas's.",
+  "order": "examples/page/order_payment5.json",
+  "review": "examples/page/review_payment5.json",
+  "hold": {
+   "tx": "0x6efa37809c16093ba04aebef287d96efed0b91caaef1d028c7cef1ef1ef8728e",
+   "status": "ok",
+   "block": 80077090,
+   "gas": 142629,
+   "events": 1,
+   "id": 5,
+   "expires": 1798932490
+  },
+  "release": {
+   "tx": "0xe859b5f06fdc64045c7f56683fcdbf1a83eb5affadb9e47a90ba3b31d84f1ccd",
+   "status": "ok",
+   "block": 80081785,
+   "gas": 233800,
+   "events": 1
   }
  }
 }

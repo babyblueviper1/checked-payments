@@ -360,6 +360,25 @@ function page(opts) {
     ok("page says: approves that exact payment and signs with a post-quantum key",
       html.includes("It moves when a reviewer named in advance approves that exact payment and signs with a post-quantum key."));
   }
+  // 11. The reviewer's answer can be loaded from a file.
+  {
+    const p = page({}), box = p.els.revfile, load = f => { box.files = f ? [f] : []; return box.listeners.change(); };
+    await load({ size: 9, text: async () => '{"x": 1}' });
+    ok("file: its exact text lands in the box and is checked", p.els.revout.value === '{"x": 1}' && /stopped/i.test(p.text("revres")));
+    ok("file: a wrong answer never shows the deliver button", p.els.deliver.hidden === true);
+    p.els.deliver.hidden = false;
+    await load({ size: 8, text: async () => "not JSON" });
+    ok("file: a file that isn't JSON is refused and hides the deliver button", /isn't the reviewer's output/.test(p.text("revres")) && p.els.deliver.hidden === true);
+    let read = false; await load({ size: 2e6, text: async () => { read = true; return "{}"; } });
+    ok("file: one over 1 MB is not read", !read && p.els.revout.value === "" && /over 1 MB/.test(p.text("revres")));
+    await load({ size: 1, text: async () => { throw new Error("unreadable"); } });
+    ok("file: a read error is shown", /Couldn't read the file/.test(p.text("revres")));
+    await load({ size: 8, text: async () => { box.files = [{}]; return '{"old": 1}'; } });
+    ok("file: a second file picked meanwhile wins", p.els.revout.value === "");
+    p.els.revout.value = "kept"; await load(null);
+    ok("file: cancelling the picker changes nothing", p.els.revout.value === "kept");
+    ok("file: nothing was sent", p.sent.length === 0);
+  }
   finished = true;
   console.log(failed ? failed + " failed" : "all passed");
   process.exit(failed ? 1 : 0);

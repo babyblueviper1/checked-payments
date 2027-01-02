@@ -438,6 +438,14 @@ async function review() {
     else { checked = c; $("deliver").hidden = false; say(res, "Ready to deliver", "Anyone may deliver an approval. The money can only go to " + c.payment.to + ". " + (c.agree ? "Both endpoints agree." : ""), "go"); }
   } catch (e) { say(res, "Stopped", e.message || String(e), "stop"); }
 }
+async function loadReview() {
+  const f = $("revfile").files[0]; if (!f) return;
+  checked = null; $("deliver").hidden = true; $("revout").value = "";
+  if (f.size > 1e6) return say($("revres"), "That isn't the reviewer's output", "The file is over 1 MB. The reviewer's answer is about 12 KB.", "soft");
+  let t; try { t = await f.text(); } catch (e) { return say($("revres"), "Couldn't read the file", e.message || String(e), "stop"); }
+  if ($("revfile").files[0] !== f) return;                    // another file was picked while this one was being read
+  $("revout").value = t; return review();
+}
 async function deliver() {
   const res = $("revres"), out = JSON.parse($("revout").value);
   try {
@@ -473,7 +481,7 @@ if (guard.pending) unknownHold(guard.pending);
 else syncHold();
 $("hold").addEventListener("click", hold); $("dl").addEventListener("click", download);
 $("lookbtn").addEventListener("click", lookup); $("refund").addEventListener("click", refund);
-$("revbtn").addEventListener("click", review); $("deliver").addEventListener("click", deliver);
+$("revbtn").addEventListener("click", review); $("revfile").addEventListener("change", loadReview); $("deliver").addEventListener("click", deliver);
 $("rpcs").textContent = RPCS.join(" and ");
 claims();
 })();

@@ -1,0 +1,8 @@
+{
+ "pay_to": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+ "amount_wei": "1000000000000000",
+ "buy": "First payment from the page by a team member: one line of text confirming the page flow works.",
+ "criteria": [
+  "The seller sends one line of text"
+ ]
+}
